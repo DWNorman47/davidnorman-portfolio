@@ -1,0 +1,116 @@
+<!--
+  =====================================================================
+  game-lobby-intro.html
+  Left: the "movie" stage (TV + phones + wires).
+  Right: how the games work.
+  Below: the game cards, which get dealt in when the movie ends.
+  =====================================================================
+-->
+<div class="lobby">
+  <!-- [attr.data-stage] writes the current stage onto the element,
+       e.g. data-stage="join". Handy when inspecting the page.
+       #stageEl is a "template reference": a name tag the .ts file
+       uses to find this exact element (see viewChild in the .ts). -->
+  <div class="stage" #stageEl [attr.data-stage]="stage()">
+    <!-- ── The wires ───────────────────────────────────────────────
+         An SVG drawing stretched over the whole stage.
+         viewBox="0 0 100 100" means coordinates go 0–100 both ways,
+         so they line up with the phones' percent positions. -->
+    <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      @for (p of players; track p.name; let i = $index) {
+        <!-- [attr.x2] sets an SVG attribute from code.
+             [class.on] lights the wire once this phone has joined. -->
+        <line x1="50" y1="48" [attr.x2]="p.x" [attr.y2]="p.y" [class.on]="i < joined()" />
+      }
+    </svg>
+
+    <!-- ── The TV ──────────────────────────────────────────────── -->
+    <div class="tv">
+      <div class="screen">
+        <p class="brand">GAME ARCADE</p>
+        <!--
+          @switch shows exactly ONE of the @case blocks: the one that
+          matches stage(). ANALOGY: a train-track switch. The train
+          (the screen) goes down only one track at a time.
+        -->
+        @switch (stage()) {
+          @case ('idle') {
+            <button type="button" class="start" (click)="play()">▶ Start the party</button>
+          }
+          @case ('room') {
+            <p class="small">Join at the arcade with room code</p>
+            <p class="code">{{ roomCode() }}<span class="caret" aria-hidden="true"></span></p>
+          }
+          @case ('join') {
+            <p class="small">Room {{ roomCode() }} · waiting for players</p>
+            <p class="count">{{ joined() }}<span>/{{ players.length }}</span></p>
+          }
+          <!-- @default = "anything not listed above" (here: ready and done). -->
+          @default {
+            <p class="big">{{ games.length }} games</p>
+            <p class="small">0 installs · 0 accounts · just a browser</p>
+          }
+        }
+      </div>
+      <div class="tv-stand" aria-hidden="true"></div>
+    </div>
+
+    <!-- ── The phones ──────────────────────────────────────────────
+         [style.left.%]="p.x" sets left: <p.x>% (the ".%" adds the unit).
+         [style.--player] sets a CSS variable to the player's color. -->
+    @for (p of players; track p.name; let i = $index) {
+      <div
+        class="phone"
+        [class.joined]="i < joined()"
+        [style.left.%]="p.x"
+        [style.top.%]="p.y"
+        [style.--player]="p.color"
+        aria-hidden="true"
+      >
+        <span class="notch"></span>
+        <span class="avatar">{{ p.name[0] }}</span>
+        <span class="pname">{{ p.name }}</span>
+        <!-- "stage() === 'ready' || stage() === 'done'" means "ready OR done". -->
+        <span class="pstatus">{{ stage() === 'ready' || stage() === 'done' ? 'Ready ✓' : 'Joined' }}</span>
+      </div>
+    }
+
+    <!-- The pop-up message. "@if (toast(); as message)" shows the block only
+         when toast() isn't null, and names the value "message". -->
+    @if (toast(); as message) {
+      <p class="toast">{{ message }}</p>
+    }
+  </div>
+
+  <!-- ── How it works ───────────────────────────────────────────── -->
+  <aside class="how">
+    <h3>How the party games work</h3>
+    <ol>
+      @for (step of data.arcadeFacts.howItWorks; track step) {
+        <li>{{ step }}</li>
+      }
+    </ol>
+    <p class="ai">{{ data.arcadeFacts.aiStory }}</p>
+    <ul class="stack">
+      @for (tool of data.arcadeFacts.stack; track tool) {
+        <li>{{ tool }}</li>
+      }
+    </ul>
+    <div class="controls">
+      <button type="button" (click)="play()">↺ Replay intro</button>
+      <!-- [disabled] turns the button off once the movie is over. -->
+      <button type="button" (click)="finish()" [disabled]="stage() === 'done'">Skip ›</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ── The cards ─────────────────────────────────────────────────
+     [class.dealt] switches on when the movie ends, and the CSS
+     flies each card in. [style.--i]="i" gives each card its position
+     number, so the CSS can delay each one a little more than the last:
+     card 0 waits 0 ms, card 1 waits 70 ms, card 2 waits 140 ms...  -->
+<div class="grid" [class.dealt]="stage() === 'done'">
+  @for (game of games; track game.id; let i = $index) {
+    <app-game-card [game]="game" [style.--i]="i" />
+  }
+</div>

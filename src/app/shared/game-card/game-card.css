@@ -1,0 +1,105 @@
+/* game-card.css
+   Recolor from outside with: --card-bg, --card-text, --card-muted, --card-border.
+   --accent comes from each game's own color (set in the HTML). */
+
+:host {
+  display: block;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--card-bg, #121826);
+  color: var(--card-text, #e8ecf2);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.09));
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* A soft glow in the game's color, in the top-right corner.
+   ::before = an extra decorative layer the CSS draws itself. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -40% auto auto;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.16;
+  filter: blur(30px);
+  pointer-events: none; /* clicks pass straight through it */
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 14px 40px -18px var(--accent);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+.status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent); /* the accent color, faded */
+  color: var(--accent);
+}
+.status.wip {
+  background: transparent;
+  border: 1px dashed var(--card-muted, #8b97a8);
+  color: var(--card-muted, #8b97a8);
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+p {
+  font-size: 14px;
+  color: var(--card-muted, #a3adbd);
+  flex: 1; /* grows to push the tags and "Play" to the bottom */
+}
+
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags li {
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.09));
+  color: var(--card-muted, #a3adbd);
+}
+
+.play {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+}

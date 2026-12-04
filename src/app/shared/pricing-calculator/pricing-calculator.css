@@ -1,0 +1,199 @@
+/* =====================================================================
+ * pricing-calculator.css
+ * ---------------------------------------------------------------------
+ * THEMING WITH CSS VARIABLES:
+ *   Every color below reads a variable with a fallback:
+ *     var(--calc-accent, #14b8a6)  = "use --calc-accent if someone set it,
+ *                                     otherwise teal".
+ *   A version can recolor the calculator from the OUTSIDE:
+ *     app-pricing-calculator { --calc-accent: hotpink; }
+ *   ANALOGY: a rental car. It comes in a default color, but the
+ *   renter can ask for a different paint job without opening the engine.
+ *   CSS variables are one of the few things that pass through
+ *   Angular's style scoping, which is why this trick works.
+ * ===================================================================== */
+
+:host {
+  /* :host = this component's own tag, <app-pricing-calculator>. */
+  display: block;
+  color: var(--calc-text, #e8ecf2);
+}
+
+.calc {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr; /* two columns: inputs a bit wider */
+  gap: 20px;
+}
+
+.inputs {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+}
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--calc-muted, #9aa6b8);
+}
+.field-label strong {
+  color: var(--calc-text, #e8ecf2);
+  font-size: 15px;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--calc-accent, #14b8a6); /* colors the slider's thumb and track */
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--calc-muted, #9aa6b8);
+}
+
+.addons {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 10px;
+}
+.addons legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--calc-muted, #9aa6b8);
+}
+
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--calc-border, rgba(255, 255, 255, 0.12));
+  background: var(--calc-surface, rgba(255, 255, 255, 0.04));
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.check:hover {
+  border-color: var(--calc-accent, #14b8a6);
+}
+/* :has() = "a .check that HAS a checked checkbox inside it". */
+.check:has(input:checked),
+.check.auto {
+  border-color: var(--calc-accent, #14b8a6);
+}
+.check input {
+  margin-top: 3px;
+  accent-color: var(--calc-accent, #14b8a6);
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.check-text {
+  display: grid;
+  gap: 2px;
+}
+.check-name {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.price {
+  color: var(--calc-accent, #14b8a6);
+  font-weight: 600;
+  margin-left: 6px;
+  font-size: 13px;
+}
+.check-sub {
+  font-size: 13px;
+  color: var(--calc-muted, #9aa6b8);
+}
+
+.receipt {
+  display: block;
+  align-self: start;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--calc-receipt, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--calc-border, rgba(255, 255, 255, 0.12));
+}
+.plan {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--calc-muted, #9aa6b8);
+}
+.plan strong {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--calc-accent, #14b8a6);
+  color: var(--calc-accent-ink, #04201c);
+  letter-spacing: 0.04em;
+}
+
+.lines {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--calc-border, rgba(255, 255, 255, 0.12));
+}
+
+.total {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.total span {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--calc-muted, #9aa6b8);
+  letter-spacing: 0;
+}
+.save {
+  margin-top: 4px;
+  color: var(--calc-accent, #14b8a6);
+  font-weight: 600;
+  font-size: 14px;
+}
+.per {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--calc-muted, #9aa6b8);
+}
+.note {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--calc-muted, #9aa6b8);
+  padding-left: 10px;
+  border-left: 2px solid var(--calc-accent, #14b8a6);
+}
+.source {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--calc-muted, #9aa6b8);
+}
+
+/* Phones: stack the two columns. */
+@media (max-width: 760px) {
+  .calc {
+    grid-template-columns: 1fr;
+  }
+}

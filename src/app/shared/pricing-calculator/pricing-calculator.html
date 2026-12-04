@@ -1,0 +1,89 @@
+<!--
+  =====================================================================
+  pricing-calculator.html
+  Left side: the inputs. Right side: the live receipt.
+  =====================================================================
+-->
+<div class="calc">
+  <form class="inputs" (submit)="$event.preventDefault()">
+    <!-- ── Crew size slider ───────────────────────────────────────── -->
+    <label class="field">
+      <span class="field-label">
+        Crew size
+        <!-- A ternary: condition ? "if true" : "if false". -->
+        <strong>{{ model().crew }} {{ model().crew === 1 ? 'person' : 'people' }}</strong>
+      </span>
+      <!-- [formField] ties this slider to the crew field (both ways).
+           min and max come from the form's rules in the .ts file. -->
+      <input type="range" step="1" [formField]="calc.crew" aria-label="Crew size" />
+      <span class="scale" aria-hidden="true"><span>1</span><span>30</span><span>60</span></span>
+    </label>
+
+    <!-- ── Add-ons ────────────────────────────────────────────────── -->
+    <fieldset class="addons">
+      <legend>Add-ons</legend>
+      @for (addOn of data.addOns; track addOn.id) {
+        <label class="check" [class.auto]="autoAdded(addOn.id)">
+          <!-- calc[addOn.id] picks the matching field: calc.qbo, calc.planroom... -->
+          <input type="checkbox" [formField]="calc[addOn.id]" />
+          <span class="check-text">
+            <span class="check-name">
+              {{ addOn.name }}
+              <span class="price">+{{ addOn.monthly | currency: 'USD' : 'symbol' : '1.0-0' }}/mo</span>
+            </span>
+            <span class="check-sub">
+              {{ autoAdded(addOn.id) ? 'Added automatically: Takeoff is built on it.' : addOn.summary }}
+            </span>
+          </span>
+        </label>
+      }
+    </fieldset>
+
+    <!-- ── Yearly toggle ──────────────────────────────────────────── -->
+    <label class="check toggle">
+      <input type="checkbox" [formField]="calc.yearly" />
+      <span class="check-text">
+        <span class="check-name">Pay yearly</span>
+        <span class="check-sub">Two months free on the base plan.</span>
+      </span>
+    </label>
+  </form>
+
+  <!-- ── The receipt ──────────────────────────────────────────────── -->
+  <!-- <output> = "this area shows a result". aria-live="polite" makes
+       screen readers announce the new price after it changes. -->
+  <output class="receipt" aria-live="polite">
+    <p class="plan">Best fit <strong>{{ quote().plan.name }}</strong></p>
+
+    <ul class="lines">
+      @for (line of quote().lines; track line.label) {
+        <li>
+          <span>{{ line.label }}</span>
+          <!-- currency pipe settings: 'USD', show the $ symbol, '1.0-0' = no cents -->
+          <span>{{ line.monthly | currency: 'USD' : 'symbol' : '1.0-0' }}/mo</span>
+        </li>
+      }
+    </ul>
+
+    <p class="total">
+      {{ total() | currency: 'USD' : 'symbol' : '1.0-0' }}
+      <span>{{ model().yearly ? 'per year' : 'per month' }}</span>
+    </p>
+
+    @if (model().yearly && quote().yearlySavings > 0) {
+      <p class="save">Saves {{ quote().yearlySavings | currency: 'USD' : 'symbol' : '1.0-0' }} a year</p>
+    }
+
+    @if (quote().monthlyTotal > 0) {
+      <p class="per">≈ {{ perPerson() | currency: 'USD' : 'symbol' : '1.2-2' }} per person, per month</p>
+    } @else {
+      <p class="per">Free for small crews. No credit card.</p>
+    }
+
+    <!-- The plain-English reasons from pricing.ts, e.g. "QuickBooks needs Starter". -->
+    @for (note of quote().notes; track note) {
+      <p class="note">{{ note }}</p>
+    }
+  </output>
+</div>
+<p class="source">Prices from opsfloa.com (November 2026). Every plan starts with a 14-day free trial.</p>

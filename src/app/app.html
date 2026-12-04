@@ -1,0 +1,22 @@
+<!--
+  =====================================================================
+  app.html — the root layout.
+  GIST: The button bar on top, then the current version underneath.
+  =====================================================================
+-->
+
+<!-- The version switcher. This tag is the VersionBar component
+     (src/app/shared/version-bar/). The "/>" closes it right away
+     because it has nothing inside it. -->
+<app-version-bar />
+
+<!-- <main> = "the main content of this page" (helps screen readers). -->
+<main class="stage">
+  <!--
+    <router-outlet> is an empty slot.
+    The router looks at the address bar (/classic, /arcade, ...)
+    and drops the matching version component in here.
+    ANALOGY: a picture frame whose picture changes when you click the remote.
+  -->
+  <router-outlet />
+</main>

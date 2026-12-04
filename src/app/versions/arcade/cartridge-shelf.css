@@ -1,0 +1,318 @@
+/* cartridge-shelf.css — the coin-op intro and the cartridge shelf.
+   Colors come from the Arcade version (arcade.css sets --neon-* on :host
+   of <app-arcade>, and CSS variables flow down into child components). */
+
+:host {
+  display: block;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Cabinet ─────────────────────────────────────────────────────── */
+.cabinet {
+  border-radius: 18px;
+  padding: 18px;
+  background: linear-gradient(180deg, #1a1336, #0d0a1d);
+  border: 2px solid var(--neon-pink, #ff3fb4);
+  box-shadow:
+    0 0 24px -6px var(--neon-pink, #ff3fb4),
+    inset 0 0 30px rgba(0, 0, 0, 0.6);
+}
+.screen {
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, #10213a, #04060d 75%);
+  border: 4px solid #05040b;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.big {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(13px, 2.4vw, 24px);
+  color: var(--neon-yellow, #ffe14d);
+  text-shadow: 0 0 10px currentColor;
+  line-height: 1.4;
+}
+.small {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(8px, 1.1vw, 11px);
+  color: var(--neon-cyan, #22f5ff);
+  line-height: 1.6;
+}
+.blink {
+  animation: blink 1s steps(1) infinite; /* steps(1) = hard on/off, no fade */
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.bar {
+  width: min(320px, 80%);
+  height: 16px;
+  padding: 2px;
+  border: 2px solid var(--neon-cyan, #22f5ff);
+}
+.fill {
+  display: block;
+  height: 100%;
+  /* Chunky blocks instead of a smooth fill: a repeating stripe pattern. */
+  background: repeating-linear-gradient(90deg, var(--neon-green, #39ff88) 0 10px, transparent 10px 13px);
+}
+
+/* Coin slot */
+.slot-panel {
+  position: relative;
+  margin: 18px auto 0;
+  width: 150px;
+  height: 92px;
+  border-radius: 10px;
+  background: #241a45;
+  border: 2px solid #3a2c6b;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  padding-bottom: 10px;
+  overflow: hidden; /* the coin disappears "into" the slot */
+}
+.slot {
+  width: 10px;
+  height: 36px;
+  border-radius: 4px;
+  background: #000;
+  box-shadow: 0 0 8px var(--neon-yellow, #ffe14d);
+  margin-bottom: 8px;
+}
+.slot-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--neon-yellow, #ffe14d);
+}
+.coin {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 35%, #fff6b0, #f5b700 60%, #a86f00);
+  color: #6b4500;
+  font-weight: 800;
+  font-size: 15px;
+  box-shadow: 0 0 10px #f5b700;
+}
+/* When data-phase="coin": the coin turns edge-on and drops into the slot. */
+.cabinet[data-phase='coin'] .coin {
+  animation: drop 0.9s ease-in forwards; /* forwards = stay at the last frame */
+}
+.cabinet[data-phase='loading'] .coin,
+.cabinet[data-phase='shelf'] .coin {
+  opacity: 0;
+}
+@keyframes drop {
+  30% {
+    transform: translateY(-6px) scaleX(1);
+  }
+  60% {
+    transform: translateY(14px) scaleX(0.25); /* squash sideways = seen edge-on */
+  }
+  100% {
+    transform: translateY(46px) scaleX(0.25);
+    opacity: 0;
+  }
+}
+
+/* ── How it works ────────────────────────────────────────────────── */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 2px solid var(--neon-cyan, #22f5ff);
+  background: rgba(34, 245, 255, 0.04);
+}
+.how h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--neon-cyan, #22f5ff);
+}
+.how ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.how li::marker {
+  color: var(--neon-yellow, #ffe14d);
+  font-weight: 700;
+}
+.ai {
+  font-size: 14px;
+  color: var(--muted, #a9a5d1);
+}
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stack li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.controls {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+.controls button {
+  flex: 1;
+  padding: 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--neon-yellow, #ffe14d);
+  background: transparent;
+  border: 2px solid var(--neon-yellow, #ffe14d);
+  cursor: pointer;
+}
+.controls button:hover:not(:disabled) {
+  background: rgba(255, 225, 77, 0.12);
+}
+.controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ── Shelf ───────────────────────────────────────────────────────── */
+.shelf {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 26px 18px;
+}
+.slot-item {
+  position: relative;
+  padding-bottom: 12px;
+  /* Before the shelf lights up: hidden, off to the left. */
+  opacity: 0;
+  transform: translateX(-40px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--i, 0) * 110ms); /* one after another */
+}
+/* The glowing shelf plank under each cartridge. */
+.slot-item::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  right: -9px;
+  bottom: 0;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--neon-pink, #ff3fb4);
+  box-shadow: 0 0 12px var(--neon-pink, #ff3fb4);
+}
+.shelf.on .slot-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* A cartridge: a slab with cut top corners, grip ridges, and a label. */
+.cart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 0 14px 14px;
+  background: linear-gradient(180deg, #2b2547, #1b1730);
+  color: #f2f0ff;
+  text-decoration: none;
+  /* clip-path cuts the shape: the top corners are trimmed diagonally. */
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
+  transition: transform 0.2s;
+}
+.cart:hover,
+.cart:focus-visible {
+  transform: translateY(-6px);
+}
+.grip {
+  height: 16px;
+  margin: 0 10px;
+  /* Thin vertical ridges, like the grip on a cartridge's top edge. */
+  background: repeating-linear-gradient(90deg, #3d3563 0 4px, #231e3b 4px 8px);
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #120f22));
+  color: #120f22;
+}
+.emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+.name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.tagline {
+  font-size: 13.5px;
+  color: #c9c5ec;
+  flex: 1;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #a9a5d1;
+  align-items: center;
+}
+.status {
+  padding: 4px 6px;
+  background: var(--accent);
+  color: #120f22;
+}
+.status.wip {
+  background: transparent;
+  color: #a9a5d1;
+  border: 1px dashed #a9a5d1;
+}
+.play {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+}

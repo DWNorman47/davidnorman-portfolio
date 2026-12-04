@@ -1,0 +1,328 @@
+/* =====================================================================
+ * game-lobby-intro.css
+ * Recolor from outside with these variables:
+ *   --lobby-stage   stage background
+ *   --lobby-screen  TV screen background
+ *   --lobby-text    main text
+ *   --lobby-muted   quieter text
+ *   --lobby-accent  highlight color (wires, buttons)
+ *   --lobby-border  outlines
+ * ===================================================================== */
+
+:host {
+  display: block;
+  color: var(--lobby-text, #e8ecf2);
+}
+
+.lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 24px;
+  /* "start", not "stretch": a stretched stage would grow wider to keep its
+     16:9 shape when the panel beside it is tall, and spill over the panel. */
+  align-items: start;
+}
+
+/* ── The stage ───────────────────────────────────────────────────── */
+.stage {
+  position: relative; /* the phones and TV are positioned inside this box */
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.07), transparent 60%),
+    var(--lobby-stage, #0d1220);
+  border: 1px solid var(--lobby-border, rgba(255, 255, 255, 0.1));
+}
+
+/* ── Wires ───────────────────────────────────────────────────────── */
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wires line {
+  stroke: var(--lobby-border, rgba(255, 255, 255, 0.12));
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5; /* dashes: 4 drawn, 5 gap */
+  vector-effect: non-scaling-stroke; /* keep lines thin even though the SVG is stretched */
+  transition: stroke 0.4s;
+}
+.wires line.on {
+  stroke: var(--lobby-accent, #5eead4);
+  animation: flow 0.8s linear infinite; /* dashes march toward the TV: "data flowing" */
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+/* ── TV ──────────────────────────────────────────────────────────── */
+.tv {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 46%;
+  transform: translate(-50%, -50%); /* center it on its left/top point */
+  z-index: 2;
+}
+.screen {
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  border: 6px solid #1c2333;
+  background: var(--lobby-screen, #060a14);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 20px 60px -20px var(--lobby-accent, #5eead4);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 8px;
+}
+.tv-stand {
+  width: 30%;
+  height: 8px;
+  margin: 0 auto;
+  border-radius: 0 0 8px 8px;
+  background: #1c2333;
+}
+.brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(8px, 1.1vw, 11px); /* clamp(min, preferred, max): grows with the screen, within limits */
+  letter-spacing: 0.3em;
+  color: var(--lobby-accent, #5eead4);
+  margin-bottom: 4px;
+}
+.small {
+  font-size: clamp(9px, 1.15vw, 13px);
+  color: var(--lobby-muted, #9aa6b8);
+}
+.code,
+.count,
+.big {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(22px, 4.2vw, 48px);
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+}
+.count span {
+  color: var(--lobby-muted, #9aa6b8);
+  font-size: 0.55em;
+}
+.big {
+  letter-spacing: 0.02em;
+}
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.1em;
+  background: var(--lobby-accent, #5eead4);
+  animation: blink 0.9s steps(1) infinite; /* steps(1) = on/off, no fade */
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.start {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--lobby-accent, #5eead4);
+  color: #04201c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Phones ──────────────────────────────────────────────────────── */
+.phone {
+  position: absolute;
+  width: clamp(48px, 9%, 84px);
+  aspect-ratio: 9 / 16;
+  transform: translate(-50%, -50%) scale(0.86);
+  border-radius: 12px;
+  border: 1.5px dashed var(--lobby-border, rgba(255, 255, 255, 0.14));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  opacity: 0.35;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.3s,
+    border-color 0.3s,
+    background 0.3s;
+  z-index: 1;
+}
+/* cubic-bezier(0.34, 1.56, ...) overshoots a little: a springy "pop". */
+.phone.joined {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  border: 1.5px solid var(--player);
+  background: color-mix(in srgb, var(--player) 14%, #0b0f1a);
+}
+.notch {
+  position: absolute;
+  top: 5px;
+  width: 30%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--lobby-border, rgba(255, 255, 255, 0.2));
+}
+.avatar {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(10px, 1.4vw, 16px);
+  color: #0b0f1a;
+  background: var(--lobby-border, rgba(255, 255, 255, 0.2));
+}
+.joined .avatar {
+  background: var(--player);
+}
+.pname {
+  font-size: clamp(8px, 1vw, 12px);
+  font-weight: 700;
+}
+.pstatus {
+  font-size: clamp(7px, 0.85vw, 10px);
+  color: var(--player, var(--lobby-muted));
+  opacity: 0;
+}
+.joined .pstatus {
+  opacity: 1;
+}
+
+/* ── Toast ───────────────────────────────────────────────────────── */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--lobby-border, rgba(255, 255, 255, 0.14));
+  font-size: clamp(10px, 1.1vw, 13px);
+  white-space: nowrap;
+  animation: pop 0.3s ease;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* ── How it works ────────────────────────────────────────────────── */
+.how {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--lobby-border, rgba(255, 255, 255, 0.1));
+  background: var(--lobby-panel, rgba(255, 255, 255, 0.03));
+}
+.how h3 {
+  font-size: 18px;
+}
+.how ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.how li::marker {
+  color: var(--lobby-accent, #5eead4);
+  font-weight: 700;
+}
+.ai {
+  font-size: 14px;
+  color: var(--lobby-muted, #9aa6b8);
+}
+.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stack li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--lobby-border, rgba(255, 255, 255, 0.12));
+}
+.controls {
+  margin-top: auto; /* pushes the buttons to the bottom of the panel */
+  display: flex;
+  gap: 8px;
+}
+.controls button {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--lobby-border, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.controls button:hover:not(:disabled) {
+  border-color: var(--lobby-accent, #5eead4);
+}
+.controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── The card grid and the "deal" ────────────────────────────────── */
+.grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* as many 240px+ columns as fit */
+  gap: 16px;
+}
+
+/* Before the deal: cards are hidden, a bit up, small, and tilted. */
+.grid app-game-card {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.92) rotate(-3deg);
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Each card waits a bit longer than the one before: --i × 70 ms. */
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+/* After the deal: back to normal. The transition animates the change. */
+.grid.dealt app-game-card {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Phones (small screens) ──────────────────────────────────────── */
+@media (max-width: 860px) {
+  .lobby {
+    grid-template-columns: 1fr;
+  }
+  .stage {
+    aspect-ratio: 4 / 3;
+  }
+  .tv {
+    width: 56%;
+  }
+}

@@ -1,0 +1,809 @@
+/* =====================================================================
+ * dashboard.css — the Ops Dashboard look.
+ * Dark slate panels, teal and green "status" colors, Space Grotesk.
+ * All colors are variables on :host. Child components (the MRR
+ * simulator, the shared calculator and game intro) can read them too,
+ * because CSS variables flow down into everything inside.
+ * ===================================================================== */
+
+:host {
+  --bg: #0b1117;
+  --panel: #111a23;
+  --panel-2: #16212c;
+  --line: rgba(148, 163, 184, 0.14);
+  --text: #e6edf3;
+  --muted: #8b9bb0;
+  --teal: #2dd4bf;
+  --green: #4ade80;
+  --amber: #fbbf24;
+
+  display: block;
+  min-height: calc(100dvh - var(--bar-h));
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+/* ── Two-column shell ────────────────────────────────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr); /* minmax(0, ...) lets the main column shrink */
+}
+
+.sidebar {
+  position: sticky; /* stays in view while the main column scrolls */
+  top: var(--bar-h);
+  height: calc(100dvh - var(--bar-h));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 14px;
+  border-right: 1px solid var(--line);
+  background: #0d151d;
+}
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal), #0f766e);
+  color: #04201c;
+  font-weight: 700;
+}
+.workspace-text {
+  display: grid;
+  line-height: 1.2;
+}
+.workspace-text small {
+  color: var(--muted);
+}
+
+.nav {
+  display: grid;
+  gap: 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+.nav-item.active {
+  background: rgba(45, 212, 191, 0.1);
+  border-color: rgba(45, 212, 191, 0.35);
+  color: var(--text);
+}
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--teal);
+  font-size: 13px;
+}
+.sidebar-foot {
+  margin-top: auto; /* pushed to the bottom of the sidebar */
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(74, 222, 128, 0.06);
+  font-size: 13px;
+}
+.sidebar-foot small {
+  grid-column: 1 / -1; /* span both columns */
+  color: var(--muted);
+}
+
+/* A pulsing green dot = "live". */
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  animation: pulse 2s infinite;
+  flex: none;
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 7px rgba(74, 222, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+  }
+}
+
+/* ── Main column ─────────────────────────────────────────────────── */
+.content {
+  min-width: 0;
+  padding: 22px 28px 40px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0.08), transparent);
+}
+.status-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.status-text strong {
+  color: var(--green);
+}
+.status-where {
+  min-width: 0; /* allowed to shrink and wrap on narrow screens */
+  color: var(--muted);
+}
+.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.clock-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.clock-cells {
+  display: flex;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+.clock-cells span {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.clock-cells b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-head h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.02em;
+}
+.crumb {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* ── Building blocks ─────────────────────────────────────────────── */
+.card {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.section-title {
+  margin-top: 10px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.body-text {
+  color: #c3cfdc;
+  font-size: 15px;
+}
+.body-text + .body-text {
+  margin-top: 8px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.hint {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.hint a {
+  color: var(--teal);
+}
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--teal);
+}
+.btn-primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #04201c;
+  font-weight: 600;
+}
+.actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chip b {
+  color: var(--amber);
+  font-weight: 600;
+}
+.chip-green {
+  border-color: rgba(74, 222, 128, 0.35);
+  color: var(--green);
+  background: rgba(74, 222, 128, 0.08);
+}
+.chip-live {
+  border-color: rgba(74, 222, 128, 0.5);
+  color: var(--text);
+}
+.chips {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.checks li::before {
+  content: '✓ ';
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* ── KPI cards ───────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  /* 6 cards: 3 per row, or all 6 in one row on wide screens (see the media queries). */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (min-width: 1240px) {
+  .kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.kpi {
+  display: grid;
+  gap: 4px;
+}
+.kpi-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.kpi-value {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.trend {
+  color: var(--green);
+  font-size: 10px;
+}
+
+/* ── Activity feed ───────────────────────────────────────────────── */
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.feed li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+}
+.feed-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.tone-green .feed-dot {
+  background: var(--green);
+}
+.tone-amber .feed-dot {
+  background: var(--amber);
+}
+.feed-when {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ── Toolbar (search + sort) ─────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.search {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+.search:focus-within {
+  border-color: var(--teal);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.segmented button {
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.segmented button.on {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+/* ── Tables ──────────────────────────────────────────────────────── */
+.table-wrap {
+  padding: 0;
+  overflow-x: auto; /* the table scrolls inside its card, never the whole page */
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+}
+.table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.job-row {
+  cursor: pointer;
+}
+.job-row.open td {
+  background: rgba(45, 212, 191, 0.05);
+}
+.row-btn {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row-btn small {
+  display: block;
+  color: var(--muted);
+}
+.caret {
+  color: var(--teal);
+  width: 12px;
+}
+.detail-row td {
+  background: rgba(45, 212, 191, 0.03);
+  padding: 4px 16px 18px 38px;
+}
+.points {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #c3cfdc;
+}
+
+/* ── OpsFloa panel ───────────────────────────────────────────────── */
+.hero-card {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(74, 222, 128, 0.12), transparent 55%),
+    var(--panel);
+  border-color: rgba(45, 212, 191, 0.3);
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.hero-title {
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.count-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.12);
+  color: var(--green);
+  font-size: 13px;
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.service {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.service:hover,
+.service.open {
+  border-color: var(--teal);
+}
+.service small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.service-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(45, 212, 191, 0.1);
+  color: var(--teal);
+}
+.online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--green);
+}
+.module-detail h3 {
+  margin-bottom: 12px;
+}
+.module-detail .checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.health {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.health li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.plan {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.plan-hot {
+  border-color: rgba(251, 191, 36, 0.5);
+}
+.plan-price {
+  font-size: 34px;
+  font-weight: 700;
+}
+.plan-price small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.addons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.callout {
+  padding: 12px 16px;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 10px 10px 0;
+  background: rgba(251, 191, 36, 0.07);
+  color: #f1e3bf;
+  font-size: 14.5px;
+}
+
+/* Recolor the shared calculator from the outside (see pricing-calculator.css). */
+.calc-theme {
+  --calc-accent: var(--green);
+  --calc-accent-ink: #052e16;
+  --calc-muted: var(--muted);
+  --calc-surface: var(--panel-2);
+  --calc-receipt: var(--panel-2);
+  --calc-border: var(--line);
+}
+
+/* ── Arcade ──────────────────────────────────────────────────────── */
+.arcade-lead strong {
+  color: var(--green);
+}
+.lobby-theme {
+  --lobby-stage: #0d151d;
+  --lobby-screen: #070c11;
+  --lobby-accent: var(--green);
+  --lobby-border: var(--line);
+  --lobby-muted: var(--muted);
+  --card-bg: var(--panel);
+  --card-border: var(--line);
+}
+.placeholder {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+/* ── Contact ─────────────────────────────────────────────────────── */
+.request {
+  max-width: 720px;
+}
+.fields {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.field dt {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.field dd {
+  margin: 0;
+  overflow-wrap: anywhere; /* long links wrap instead of overflowing */
+}
+.field a {
+  color: var(--teal);
+}
+
+.foot {
+  margin-top: 20px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Tablets and phones ──────────────────────────────────────────── */
+@media (max-width: 980px) {
+  .split,
+  .plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Below 860px the sidebar becomes a sticky row of tabs at the top. */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr); /* plain 1fr would let wide content stretch the page */
+  }
+  .sidebar {
+    z-index: 5;
+    height: auto;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    background: rgba(13, 21, 29, 0.95);
+    backdrop-filter: blur(10px);
+  }
+  .workspace,
+  .sidebar-foot {
+    display: none;
+  }
+  .nav {
+    display: flex;
+    overflow-x: auto; /* swipe sideways through the tabs */
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-item {
+    padding: 8px 10px;
+  }
+  .content {
+    padding: 16px 16px 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hide-sm {
+    display: none; /* hide less important table columns on phones */
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-value {
+    font-size: 26px;
+  }
+  .module-detail .checks {
+    grid-template-columns: 1fr;
+  }
+  .field {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .table th,
+  .table td {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}

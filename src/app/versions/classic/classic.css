@@ -1,0 +1,819 @@
+/* =====================================================================
+ * classic.css — the look of the Classic version.
+ * ---------------------------------------------------------------------
+ * Palette: navy + teal (matches the résumé), amber for money.
+ * All colors are CSS variables on :host, so the whole look can be
+ * re-themed by changing a handful of lines here.
+ * ===================================================================== */
+
+:host {
+  /* :host = <app-classic>, this component's own tag. */
+  --navy: #0f1b2d;
+  --navy-2: #15243b;
+  --teal: #2dd4bf;
+  --teal-ink: #0f766e;
+  --amber: #fbbf24;
+  --paper: #f6f7f9;
+  --white: #ffffff;
+  --ink: #0f172a;
+  --muted: #5b6577;
+  --line: #e3e7ee;
+
+  display: block;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* A centered column with side padding. Used by every section. */
+.wrap {
+  width: min(1120px, 100% - 32px); /* 1120px wide, or the screen minus 16px each side */
+  margin-inline: auto;
+}
+
+.section {
+  padding: 96px 0;
+}
+.section h2,
+.contact h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 18px;
+}
+.kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-ink);
+  margin-bottom: 12px;
+}
+.kicker-light {
+  color: var(--teal);
+}
+.section-lead {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 680px;
+  margin-bottom: 32px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-primary {
+  background: var(--teal);
+  color: #042f2b;
+}
+.btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+.btn-ghost:hover {
+  border-color: var(--teal);
+}
+.btn-amber {
+  background: var(--amber);
+  color: #3b2300;
+}
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cta-row.center {
+  justify-content: center;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 0 90px;
+  color: #fff;
+  /* Two grids on top of navy = "blueprint paper". Each linear-gradient
+     draws one thin line per tile; background-size sets the tile size. */
+  background:
+    linear-gradient(rgba(94, 234, 212, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(94, 234, 212, 0.07) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(rgba(94, 234, 212, 0.12) 1px, transparent 1px) 0 0 / 160px 160px,
+    linear-gradient(90deg, rgba(94, 234, 212, 0.12) 1px, transparent 1px) 0 0 / 160px 160px,
+    radial-gradient(ellipse at 80% 20%, #1d3557, transparent 60%),
+    var(--navy);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.eyebrow {
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(44px, 7vw, 84px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.lead {
+  margin-top: 18px;
+  font-size: clamp(18px, 2vw, 22px);
+  color: #c9d3e1;
+  max-width: 560px;
+}
+.builds {
+  margin: 22px 0 30px;
+  font-size: 20px;
+  color: #c9d3e1;
+  min-height: 1.6em;
+}
+.build-stack {
+  /* An inline grid where every word sits in the SAME cell (grid-area 1/1),
+     stacked on top of each other. The box is as wide as the longest word,
+     so the line doesn't jump around when the word changes. */
+  display: inline-grid;
+  margin-left: 6px;
+  vertical-align: bottom;
+}
+.build-word {
+  grid-area: 1 / 1;
+  color: #fff;
+  font-weight: 700;
+  border-bottom: 3px solid var(--teal);
+  justify-self: start;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+.build-word.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.code-card {
+  margin: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(6, 12, 24, 0.85);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  box-shadow: 0 30px 80px -30px rgba(45, 212, 191, 0.45);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(12px, 1.25vw, 14px);
+  line-height: 1.75;
+  color: #dbe4f0;
+  overflow-x: auto;
+}
+.code-card .k {
+  color: #c4b5fd; /* keywords: purple */
+}
+.code-card .s {
+  color: #86efac; /* strings: green */
+}
+.code-card .n {
+  color: var(--amber); /* numbers: amber */
+}
+
+/* ── Stats strip ─────────────────────────────────────────────────── */
+.stats-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stat {
+  padding: 28px 18px;
+  display: grid;
+  gap: 4px;
+  border-left: 1px solid var(--line);
+}
+.stat:first-child {
+  border-left: 0;
+}
+.stat strong {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.stat > span {
+  /* ">" = only the label span directly inside .stat, not the number inside <strong> */
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── About ───────────────────────────────────────────────────────── */
+.about-text {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 780px;
+}
+.pillars {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.pillar {
+  padding: 26px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.pillar-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e6fbf7;
+  color: var(--teal-ink);
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+.pillar h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.pillar p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ── OpsFloa (dark section) ──────────────────────────────────────── */
+.opsfloa {
+  padding: 110px 0;
+  color: #e8eef7;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(45, 212, 191, 0.14), transparent 50%),
+    radial-gradient(ellipse at 100% 60%, rgba(251, 191, 36, 0.1), transparent 45%),
+    var(--navy);
+}
+.ops-title {
+  font-size: clamp(32px, 4.6vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  max-width: 900px;
+}
+.accent {
+  color: var(--amber);
+}
+.ops-pitch {
+  margin-top: 20px;
+  font-size: 18px;
+  color: #b9c6d8;
+  max-width: 820px;
+}
+.ops-stats {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+.ops-stat {
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid;
+  gap: 2px;
+}
+.ops-stat strong {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--teal);
+  letter-spacing: -0.02em;
+}
+.ops-stat-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.ops-stat-detail {
+  font-size: 12.5px;
+  color: #8fa0b7;
+}
+.footnote {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: #7d8ea6;
+}
+.ops-sub {
+  margin: 72px 0 16px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.ops-copy {
+  font-size: 16.5px;
+  color: #b9c6d8;
+  max-width: 780px;
+}
+
+/* Module explorer */
+.modules {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
+}
+.module-tabs {
+  display: grid;
+  gap: 6px;
+}
+.module-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b9c6d8;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.module-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+.module-tab.active {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.4);
+  color: #fff;
+}
+.module-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--teal);
+}
+.module-panel {
+  padding: 30px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.module-panel-icon {
+  font-size: 34px;
+  color: var(--teal);
+}
+.module-panel h4 {
+  margin: 8px 0 6px;
+  font-size: 24px;
+}
+.module-summary {
+  color: #b9c6d8;
+  margin-bottom: 18px;
+}
+.feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 18px;
+}
+.feature-list li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 15px;
+}
+.feature-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+/* Plans */
+.plans {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.plan {
+  padding: 26px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.plan-featured {
+  border-color: var(--amber);
+  background: rgba(251, 191, 36, 0.06);
+}
+.plan h4 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8fa0b7;
+}
+.plan-price {
+  margin: 8px 0 10px;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.plan-price span {
+  font-size: 16px;
+  font-weight: 500;
+  color: #8fa0b7;
+}
+.plan-pitch {
+  font-size: 14.5px;
+  color: #b9c6d8;
+  margin-bottom: 14px;
+}
+.plan ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.addons-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.addons-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #8fa0b7;
+}
+.addon-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+}
+.addon-chip strong {
+  color: var(--amber);
+  font-weight: 600;
+}
+.value-line {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--amber);
+  background: rgba(251, 191, 36, 0.07);
+  border-radius: 0 12px 12px 0;
+  color: #f3e6c4;
+  max-width: 820px;
+}
+
+/* The calculator card. The variables below re-theme the shared
+   calculator component from the outside (see pricing-calculator.css). */
+.calc-card {
+  margin-top: 40px;
+  padding: 30px;
+  border-radius: 22px;
+  background: #0b1424;
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+.calc-title {
+  font-size: 22px;
+}
+.calc-sub {
+  color: #8fa0b7;
+  margin: 4px 0 22px;
+}
+.calc-theme {
+  --calc-accent: var(--teal);
+  --calc-accent-ink: #042f2b;
+  --calc-muted: #8fa0b7;
+}
+
+/* Built with AI */
+.ai-block {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  align-items: end;
+}
+.stack-chips {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stack-chips li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+}
+.check-list li::before {
+  content: '✓ ';
+  color: var(--teal);
+  font-weight: 700;
+}
+.ops-cta {
+  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  color: #8fa0b7;
+  font-size: 14px;
+}
+
+/* ── Games (dark, so the lobby glows) ────────────────────────────── */
+.games {
+  background: #0a0f1c;
+  color: #e8eef7;
+}
+.games .kicker {
+  color: var(--teal);
+}
+.games .section-lead {
+  color: #a8b5c8;
+}
+.lobby-placeholder {
+  aspect-ratio: 16 / 7;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: #8fa0b7;
+}
+.games-more {
+  margin-top: 28px;
+  font-size: 14px;
+  color: #8fa0b7;
+}
+.games-more a {
+  color: var(--teal);
+}
+
+/* ── Experience timeline ─────────────────────────────────────────── */
+.timeline {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  position: relative;
+}
+/* The vertical line down the left side. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 180px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+}
+.job {
+  position: relative;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 32px;
+  padding: 0 0 40px;
+}
+/* The dot on the line for each job. */
+.job::before {
+  content: '';
+  position: absolute;
+  left: 174px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--teal-ink);
+}
+.job-when {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  padding-right: 24px;
+}
+.tenure {
+  font-weight: 500;
+  color: var(--muted);
+}
+.job-body {
+  padding: 22px 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.job-body h3 {
+  font-size: 19px;
+}
+.at {
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+.job-note {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-top: 2px;
+}
+.job-points {
+  margin: 12px 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #334155;
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips li {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #334155;
+}
+
+/* ── Skills ──────────────────────────────────────────────────────── */
+.skills {
+  background: var(--white);
+}
+.skill-grid {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.skill-group {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+.skill-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+.skill-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--teal);
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.extras {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.extra {
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  color: #334155;
+  font-size: 15px;
+}
+.extra h3 {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ── Contact ─────────────────────────────────────────────────────── */
+.contact {
+  padding: 100px 0 60px;
+  text-align: center;
+  color: #fff;
+  background: var(--navy);
+}
+.contact-lead {
+  color: #b9c6d8;
+  font-size: 18px;
+  margin-bottom: 28px;
+}
+.fine {
+  margin-top: 56px;
+  font-size: 13px;
+  color: #7d8ea6;
+}
+
+/* ── Smaller screens ─────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .code-card {
+    max-width: 560px;
+  }
+  .ops-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .modules {
+    grid-template-columns: 1fr;
+  }
+  .module-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  .hero-grid,
+  .ai-block,
+  .extras {
+    grid-template-columns: 1fr;
+  }
+  .pillars,
+  .plans,
+  .skill-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat:nth-child(3) {
+    border-left: 0;
+  }
+  .timeline::before {
+    left: 7px;
+  }
+  .job {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-left: 32px;
+  }
+  .job::before {
+    left: 1px;
+  }
+}
+@media (max-width: 520px) {
+  .ops-stats,
+  .feature-list,
+  .module-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feature-list {
+    grid-template-columns: 1fr;
+  }
+  .section {
+    padding: 72px 0;
+  }
+}

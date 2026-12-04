@@ -1,0 +1,91 @@
+# =====================================================================
+# deploy.yml — puts the site online every time you push to "main".
+# ---------------------------------------------------------------------
+# GIST: GitHub runs these steps on its own computer:
+#       install → test → build → upload to GitHub Pages.
+#
+# ANALOGY: A print shop with a conveyor belt.
+#   You drop off the manuscript (git push). The shop checks it for typos
+#   (tests), prints it (build), and puts it in the shop window (Pages).
+#   If the typo check fails, nothing gets printed, so a broken site
+#   never replaces the working one.
+#
+# TERMS:
+#   workflow  this whole file: an automated recipe.
+#   job       a group of steps that runs on one fresh computer.
+#   step      one command or one ready-made "action" (uses: ...).
+#
+# The live site: https://dwnorman47.github.io/davidnorman-portfolio/
+# Watch runs:    the "Actions" tab of the GitHub repo.
+# =====================================================================
+name: Deploy to GitHub Pages
+
+# When to run: on every push to main, or by hand ("Run workflow" button).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# What the workflow may touch: read the code, publish to Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# If you push twice quickly, cancel the older run and keep the newest.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Download the repo's code onto GitHub's computer.
+      - uses: actions/checkout@v5
+
+      # Install Node.js 22 (same major version as on your PC).
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # "npm ci" = a clean install that matches package-lock.json exactly.
+      - run: npm ci
+
+      # Run the tests once. A failing test stops the deploy here.
+      - run: npx ng test --watch=false
+
+      # Build the production site into dist/david-portfolio/browser.
+      # --base-href: the site lives in a sub-folder on GitHub Pages
+      # (dwnorman47.github.io/davidnorman-portfolio/), so every link,
+      # script, and route is measured from that folder instead of "/".
+      # ANALOGY: telling the mail carrier "apartment 4B", not just the street.
+      # It must match the repo name exactly, slashes included.
+      - run: npx ng build --base-href /davidnorman-portfolio/
+
+      # GitHub Pages only knows real files. Visiting /arcade directly
+      # finds no "arcade" file, so Pages shows 404.html instead.
+      # Making 404.html a copy of index.html means Angular loads anyway,
+      # reads the address, and shows the Arcade version.
+      # ANALOGY: a receptionist who answers every wrong extension
+      # and transfers you to the right desk.
+      - run: cp dist/david-portfolio/browser/index.html dist/david-portfolio/browser/404.html
+
+      # Package the built site for Pages.
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/david-portfolio/browser
+
+  deploy:
+    # Only starts after "build" succeeds.
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Swap the live site for the new build.
+      - id: deployment
+        uses: actions/deploy-pages@v4

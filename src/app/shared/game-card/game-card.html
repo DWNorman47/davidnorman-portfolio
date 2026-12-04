@@ -1,0 +1,27 @@
+<!--
+  game-card.html
+  The whole card is one link. target="_blank" opens the game in a new tab.
+  rel="noopener" is a safety habit for new-tab links: the new page
+  can't reach back and control this page.
+  [style.--accent] sets a CSS variable to this game's own color.
+-->
+<a class="card" [href]="game().url" target="_blank" rel="noopener" [style.--accent]="game().accent">
+  <span class="top">
+    <span class="emoji" aria-hidden="true">{{ game().emoji }}</span>
+    <!-- [class.wip]="..." adds the "wip" class only when the condition is true. -->
+    <span class="status" [class.wip]="game().status === 'wip'">
+      {{ game().status === 'live' ? 'Live' : 'In progress' }}
+    </span>
+  </span>
+  <h3>{{ game().name }}</h3>
+  <p>{{ game().tagline }}</p>
+  <ul class="tags">
+    @for (tag of game().tags; track tag) {
+      <li>{{ tag }}</li>
+    }
+    @if (game().players) {
+      <li>{{ game().players }} players</li>
+    }
+  </ul>
+  <span class="play">Play in your browser <span aria-hidden="true">↗</span></span>
+</a>

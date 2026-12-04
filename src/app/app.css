@@ -1,0 +1,15 @@
+/* =====================================================================
+ * app.css — styles for the root layout only.
+ * Angular "scopes" component styles: these rules only touch app.html,
+ * never the inside of other components. Like paint that stays inside
+ * the lines of one coloring-book picture.
+ * ===================================================================== */
+
+/* The version bar is "fixed" (it floats over the page), so push the
+   content down by the bar's height or the bar would cover it.
+   --bar-h is a CSS variable defined in src/styles.css. */
+.stage {
+  display: block;
+  padding-top: var(--bar-h);
+  min-height: 100dvh; /* dvh = "dynamic viewport height": the visible screen height, even on phones */
+}

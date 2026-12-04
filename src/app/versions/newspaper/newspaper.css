@@ -1,0 +1,769 @@
+/* =====================================================================
+ * newspaper.css — ink and paper for "The Daily Build".
+ * ---------------------------------------------------------------------
+ * Palette: warm newsprint, near-black ink, one spot color (press red).
+ * Fonts:   UnifrakturMaguntia (nameplate), Playfair Display (headlines),
+ *          Libre Baskerville (body). All loaded in src/index.html.
+ * ===================================================================== */
+
+:host {
+  /* :host = <app-newspaper>. The paper sits on a dark desk. */
+  --paper: #f3ede0;
+  --paper-2: #ebe3d1;
+  --ink: #1b1915;
+  --ink-soft: #4a443a;
+  --rule: rgba(27, 25, 21, 0.28);
+  --red: #a4231b;
+
+  /* The site is dark by default (styles.css). Paper is light, so ask the
+     browser for light-style form controls (checkboxes, sliders) here. */
+  color-scheme: light;
+  display: block;
+  padding: 28px 16px 60px;
+  background: radial-gradient(ellipse at 50% 0%, #4a4339, #26221d 70%);
+  font-family: 'Libre Baskerville', Georgia, serif;
+  color: var(--ink);
+}
+
+/* The sheet of newsprint. Two dot patterns + a soft gradient = paper grain. */
+.paper {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 40px) 40px;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(60, 45, 20, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(60, 45, 20, 0.04) 1px, transparent 1px),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.45), rgba(120, 90, 40, 0.06));
+  background-size:
+    3px 3px,
+    7px 7px,
+    100% 100%;
+  background-position:
+    0 0,
+    1px 2px,
+    0 0;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--red);
+}
+
+/* ── Masthead ────────────────────────────────────────────────────── */
+.ears {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ear {
+  max-width: 300px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.ear strong {
+  display: block;
+  font-family: 'Playfair Display', serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.weather strong {
+  display: inline;
+}
+.sun {
+  font-size: 26px;
+  line-height: 1;
+}
+.nameplate {
+  margin-top: 6px;
+  text-align: center;
+  font-family: 'UnifrakturMaguntia', 'Playfair Display', serif;
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 112px);
+  line-height: 1;
+}
+.motto {
+  text-align: center;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 6px 0 10px;
+}
+/* Thick-thin double rule above and below: the classic newspaper look. */
+.dateline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 6px 0;
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Shared headline styles ──────────────────────────────────────── */
+.kicker {
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--red);
+}
+.headline {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(32px, 5.2vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin: 6px 0 8px;
+}
+.headline.small {
+  font-size: clamp(28px, 3.6vw, 42px);
+}
+.deck {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.2vw, 26px);
+  color: var(--ink-soft);
+}
+.byline {
+  margin: 10px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* Newspaper columns: text flows top-to-bottom, then into the next column. */
+.cols {
+  column-count: 3;
+  column-gap: 26px;
+  column-rule: 1px solid var(--rule);
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+}
+.cols.two {
+  column-count: 2;
+}
+.cols p {
+  margin-bottom: 10px;
+}
+/* Drop cap: the first letter, three lines tall. */
+.dropcap::first-letter {
+  float: left;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 4.1em;
+  line-height: 0.82;
+  padding: 6px 8px 0 0;
+}
+.place {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.subhead {
+  /* Keep a subhead together with the text after it. */
+  break-after: avoid;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  margin: 14px 0 6px;
+  text-align: left;
+}
+.runin {
+  text-align: left;
+}
+.factbox {
+  break-inside: avoid; /* don't split the box across two columns */
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-2);
+  text-align: left;
+}
+.factbox-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.factbox ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+}
+
+/* ── Front page grid: lead story + right rail ────────────────────── */
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  margin-top: 18px;
+}
+.rail {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.box-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 19px;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  border-bottom: 3px solid var(--ink);
+}
+.numbers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.numbers li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+.numbers strong {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--red);
+}
+.numbers li > span {
+  font-size: 13px;
+}
+.numbers em {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.fine {
+  margin-top: 6px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* Market Report: a stock-table look, monospaced numbers. */
+.market {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.market th,
+.market td {
+  padding: 5px 4px;
+  text-align: left;
+  border-bottom: 1px dotted var(--rule);
+}
+.market thead th {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1.5px solid var(--ink);
+}
+.market tbody th {
+  font-weight: 700;
+}
+.market .addons tr:first-child > * {
+  border-top: 1.5px solid var(--ink);
+}
+.analysis {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* ── The clip-out coupon ─────────────────────────────────────────── */
+.coupon {
+  position: relative;
+  margin: 30px 0 10px;
+  padding: 24px clamp(14px, 3vw, 30px);
+  border: 2.5px dashed var(--ink);
+  background: #f8f3e8;
+  /* Recolor the shared calculator from outside (see pricing-calculator.css). */
+  --calc-text: var(--ink);
+  --calc-muted: var(--ink-soft);
+  --calc-accent: var(--red);
+  --calc-accent-ink: #fff8ee;
+  --calc-border: rgba(27, 25, 21, 0.3);
+  --calc-surface: rgba(255, 255, 255, 0.45);
+  --calc-receipt: var(--paper-2);
+}
+.scissors {
+  position: absolute;
+  top: -16px;
+  left: 22px;
+  padding: 0 6px;
+  background: var(--paper);
+  font-size: 22px;
+  line-height: 1.3;
+}
+.coupon-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(20px, 2.6vw, 28px);
+  text-transform: uppercase;
+}
+.coupon-sub {
+  font-style: italic;
+  color: var(--ink-soft);
+  margin: 4px 0 18px;
+  font-size: 14px;
+}
+
+/* ── Profile ─────────────────────────────────────────────────────── */
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 3px double var(--ink);
+}
+.pullquote {
+  align-self: center;
+  margin: 0;
+  padding: 18px 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.3;
+}
+.pullquote footer {
+  margin-top: 10px;
+  font-family: 'Libre Baskerville', serif;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* ── Section flags ("Section B", "Section C") ────────────────────── */
+.section {
+  margin-top: 40px;
+}
+.section-flag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  margin-bottom: 18px;
+  border-top: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(22px, 3vw, 32px);
+}
+.section-flag span {
+  padding: 2px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Archives ────────────────────────────────────────────────────── */
+.briefs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.brief {
+  padding: 4px 18px 18px;
+  border-left: 1px solid var(--rule);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.brief:nth-child(3n + 1) {
+  border-left: 0;
+  padding-left: 0;
+}
+.brief p {
+  margin-bottom: 8px;
+}
+.brief-date {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+.brief-head {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1.15;
+  margin: 2px 0 6px;
+}
+.brief-byline {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.tools {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+/* ── Classifieds: tiny type, four columns ────────────────────────── */
+.ads {
+  column-count: 4;
+  column-gap: 18px;
+  column-rule: 1px solid var(--rule);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ads-banner {
+  column-span: all; /* stretch across every column */
+  margin-bottom: 12px;
+  padding: 4px;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  border: 1.5px solid var(--ink);
+}
+.ad {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+.ad h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ad.boxed {
+  padding: 6px 8px;
+  border: 1px solid var(--ink);
+}
+
+/* ── Arts & Leisure: the spinning EXTRA page ─────────────────────── */
+.extra-stage {
+  display: grid;
+  place-items: center;
+  padding: 26px 0;
+  overflow: hidden; /* hide the page while it's huge and spinning */
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.08), transparent 70%);
+}
+.extra-page {
+  width: min(560px, 100%);
+  padding: 22px 24px;
+  text-align: center;
+  background: #fbf7ee;
+  border: 1px solid var(--rule);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+  /* waiting: hidden and tiny */
+  opacity: 0;
+  transform: scale(0.02);
+}
+.extra-page.spinning {
+  /* forwards = keep the final frame when the animation ends */
+  animation: spin-in 1.5s cubic-bezier(0.15, 0.75, 0.3, 1) forwards;
+}
+.extra-page.landed {
+  opacity: 1;
+  transform: rotate(-2deg);
+}
+/* Three full turns while growing from a dot: the old-movie newspaper spin. */
+@keyframes spin-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-1080deg) scale(0.02);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+  }
+}
+.extra-flag {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-bottom: 6px;
+  border-bottom: 3px double var(--ink);
+}
+.extra-cry {
+  margin-top: 8px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(36px, 7vw, 64px);
+  line-height: 1;
+  color: var(--red);
+}
+.extra-head {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(20px, 3.6vw, 32px);
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.extra-deck {
+  margin: 8px 0 12px;
+  font-style: italic;
+  font-size: 15px;
+}
+/* A halftone "photo": a dot grid behind the emoji, like old newspaper print. */
+.halftone {
+  margin: 0 0 12px;
+}
+.photo {
+  padding: 18px 8px;
+  font-size: clamp(26px, 5vw, 40px);
+  letter-spacing: 0.1em;
+  background:
+    radial-gradient(rgba(27, 25, 21, 0.28) 1.2px, transparent 1.4px) 0 0 / 6px 6px,
+    #e3dac6;
+  border: 1px solid var(--ink);
+  filter: grayscale(1) contrast(1.1);
+}
+.halftone figcaption {
+  margin-top: 4px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.extra-steps {
+  margin: 0;
+  padding-left: 20px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.replay {
+  display: block;
+  margin: 4px auto 18px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+.replay:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Listings ────────────────────────────────────────────────────── */
+.listings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.listings-head,
+.editors-note {
+  grid-column: 1 / -1; /* span the full width */
+}
+.listings-head {
+  margin: 10px 0 4px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: 22px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.listings-head small {
+  font-family: 'Libre Baskerville', serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 13px;
+}
+.listing {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dotted var(--rule);
+  text-decoration: none;
+  /* hidden until the page lands, then faded in one by one (--i × 80 ms) */
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.shown .listing {
+  opacity: 1;
+  transform: none;
+}
+.listing:hover strong {
+  color: var(--red);
+}
+.listing-emoji {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.listing-body {
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+}
+.listing-body strong {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.listing-meta {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.wip .listing-emoji {
+  filter: grayscale(0.7);
+}
+.editors-note {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--red);
+  background: var(--paper-2);
+  font-size: 13px;
+}
+
+/* ── Back page ───────────────────────────────────────────────────── */
+.backpage {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 3px double var(--ink);
+}
+.help-wanted {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 22px;
+  text-align: center;
+  border: 3px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 4px; /* a second thin border just outside: an ad box */
+}
+.help-wanted h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  font-size: clamp(30px, 5vw, 44px);
+  text-transform: uppercase;
+}
+.help-sub {
+  font-style: italic;
+  margin-bottom: 10px;
+}
+.contact-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  font-weight: 700;
+  font-size: 14px;
+  overflow-wrap: anywhere; /* long email addresses may wrap on phones */
+}
+.colophon {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+/* ── Smaller screens ─────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .front,
+  .profile {
+    grid-template-columns: 1fr;
+  }
+  .rail {
+    padding-left: 0;
+    border-left: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+  .cols {
+    column-count: 2;
+  }
+  .briefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brief:nth-child(3n + 1) {
+    border-left: 1px solid var(--rule);
+    padding-left: 18px;
+  }
+  .brief:nth-child(2n + 1) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ads {
+    column-count: 3;
+  }
+}
+@media (max-width: 680px) {
+  :host {
+    padding: 0;
+  }
+  .ears {
+    flex-direction: column;
+  }
+  .ear {
+    max-width: none;
+  }
+  .rail,
+  .briefs,
+  .listings {
+    grid-template-columns: 1fr;
+  }
+  .cols,
+  .cols.two {
+    column-count: 1;
+    text-align: left; /* justified text in one narrow column leaves big gaps */
+  }
+  .brief,
+  .brief:nth-child(3n + 1) {
+    padding: 0 0 16px;
+    border-left: 0;
+  }
+  .ads {
+    column-count: 2;
+  }
+  .dateline {
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (max-width: 420px) {
+  .ads {
+    column-count: 1;
+  }
+}

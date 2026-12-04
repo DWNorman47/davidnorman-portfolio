@@ -1,0 +1,141 @@
+/* version-bar.css — the floating bar at the top. */
+
+.bar {
+  position: fixed; /* stays put while the page scrolls under it */
+  inset: 0 0 auto 0; /* top: 0, right: 0, bottom: auto, left: 0 → stuck to the top edge */
+  z-index: 1000; /* sits above everything else (higher number = closer to you) */
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: rgba(10, 13, 20, 0.82);
+  backdrop-filter: blur(14px) saturate(140%); /* frosted-glass look */
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #e8ecf2;
+}
+
+.brand {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #14b8a6, #0f766e);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+}
+
+.step {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.step:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.versions {
+  display: flex;
+  gap: 6px;
+  min-width: 0; /* lets the row shrink and scroll instead of overflowing */
+  overflow-x: auto; /* on phones, swipe sideways through the buttons */
+  scrollbar-width: none;
+}
+.versions::-webkit-scrollbar {
+  display: none;
+}
+
+.pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px; /* huge radius = fully rounded ends */
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.pill:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+/* .is-active is added by routerLinkActive (see the HTML). */
+.pill.is-active {
+  background: #e8ecf2;
+  border-color: #e8ecf2;
+  color: #0b0e14;
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pill.is-active .key {
+  background: #0b0e14;
+  color: #e8ecf2;
+}
+
+.icon {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.blurb {
+  margin-left: auto; /* pushes the blurb to the far right */
+  font-size: 12.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.hint {
+  color: #64748b;
+}
+
+/* "@media" = rules that only apply on certain screen sizes. */
+@media (max-width: 1180px) {
+  .blurb {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .step,
+  .key {
+    display: none;
+  }
+  .pill {
+    padding: 0 12px;
+  }
+}

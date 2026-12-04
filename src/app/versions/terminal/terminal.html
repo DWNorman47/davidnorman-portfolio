@@ -1,0 +1,186 @@
+<!--
+  =====================================================================
+  terminal.html — the terminal window.
+  ---------------------------------------------------------------------
+  Top:    a title bar with a theme button.
+  Middle: the scrolling screen. One @for draws every printed line,
+          and a @switch picks how to draw each KIND of line.
+  Bottom: the prompt (text box) and quick-command chips.
+
+  REMINDER: "@" is special in Angular templates. To show a literal @
+  in the HTML, write &#64; (you'll see it on the job lines below).
+  =====================================================================
+-->
+<div class="window" (click)="onWindowClick($event)">
+  <!-- ── Title bar ──────────────────────────────────────────────── -->
+  <div class="titlebar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="title">{{ prompt }} — david-os</span>
+    <button type="button" class="theme-btn" (click)="toggleTheme()">
+      {{ theme() === 'green' ? 'amber' : 'green' }} mode
+    </button>
+  </div>
+
+  <!--
+    ── The screen ────────────────────────────────────────────────────
+    #screen is a template reference: terminal.ts finds this element
+    with viewChild('screen') to scroll it down after each print.
+    role="log" tells screen readers "new lines get added here".
+    aria-busy while animating, so screen readers wait for the full text
+    instead of reading every single typed letter.
+  -->
+  <div
+    class="screen"
+    #screen
+    role="log"
+    aria-label="Terminal output"
+    [attr.aria-busy]="booting() || busy()"
+  >
+    @for (line of lines(); track line.id) {
+      <!--
+        @switch looks at line.kind and picks ONE @case.
+        Inside each @case, TypeScript knows the line's exact shape
+        (that's the discriminated union from terminal-lines.ts at work),
+        so line.game only exists inside the 'game' case, and so on.
+      -->
+      @switch (line.kind) {
+        @case ('command') {
+          <p class="line cmd"><span class="prompt">{{ prompt }}</span> {{ line.text }}</p>
+        }
+
+        @case ('text') {
+          <!-- [attr.data-tone] writes data-tone="muted" (etc.) on the element.
+               The CSS colors each tone. "?? 'normal'" = default when no tone. -->
+          <!-- Written on ONE line on purpose: spaces and line breaks inside
+               the <p> would show up as a stray leading space on screen. -->
+          <p class="line" [attr.data-tone]="line.tone ?? 'normal'">{{ line.text }}@if (line.status) {<span class="status"> [ {{ line.status }} ]</span>}</p>
+        }
+
+        @case ('heading') {
+          <p class="line heading">{{ line.text }}</p>
+        }
+
+        @case ('list') {
+          <ul class="line list" [attr.data-tone]="line.tone ?? 'normal'">
+            @for (item of line.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+
+        @case ('table') {
+          <!-- <dl> = "description list": pairs of terms (dt) and details (dd).
+               The CSS lays the pairs out as a two-column grid. -->
+          <dl class="line table">
+            @for (row of line.rows; track $index) {
+              <dt>{{ row.key }}</dt>
+              <dd>
+                @if (row.url) {
+                  <!-- [attr.download]: present = download the file, null = normal link. -->
+                  <a [href]="row.url" target="_blank" rel="noopener" [attr.download]="row.download ? '' : null">{{ row.value }}</a>
+                } @else {
+                  {{ row.value }}
+                }
+              </dd>
+            }
+          </dl>
+        }
+
+        @case ('link') {
+          <p class="line">
+            <a [href]="line.url" target="_blank" rel="noopener" [attr.download]="line.download ? '' : null">{{ line.label }}</a>
+            @if (line.note) {
+              <span class="muted"> · {{ line.note }}</span>
+            }
+          </p>
+        }
+
+        @case ('progress') {
+          <!-- bar() is a method in terminal.ts that builds "[████░░░░]". -->
+          <p class="line progress">
+            <span class="bar">{{ bar(line.percent) }}</span>
+            <span>{{ line.percent }}%</span>
+            <span class="muted">{{ line.label }}</span>
+          </p>
+        }
+
+        @case ('game') {
+          <!-- @let gives a short local name, so we can write g.name
+               instead of line.game.name over and over. -->
+          @let g = line.game;
+          <div class="line game">
+            <span class="game-head">
+              <span class="emoji" aria-hidden="true">{{ g.emoji }}</span>
+              <!-- [style.color] colors each game's title with its own accent. -->
+              <a [href]="g.url" target="_blank" rel="noopener" [style.color]="g.accent">{{ g.name }} ↗</a>
+              <span class="tag" [class.wip]="g.status === 'wip'">{{ g.status === 'live' ? 'LIVE' : 'WIP' }}</span>
+              @if (g.players) {
+                <span class="muted">{{ g.players }} players</span>
+              }
+            </span>
+            <span class="game-desc">{{ g.tagline }}</span>
+          </div>
+        }
+
+        @case ('job') {
+          @let job = line.job;
+          <div class="line job">
+            <!-- The date pipe turns '2025-07' into 'Jul 2025'.
+                 Our tenure pipe turns two dates into "1 yr 5 mos". -->
+            <p class="when">
+              {{ job.start | date: 'MMM yyyy' }} – {{ job.end ? (job.end | date: 'MMM yyyy') : 'present' }}
+              <span class="muted">({{ job.start | tenure: job.end }})</span>
+            </p>
+            <!-- &#64; = a literal "@" (Angular would read a bare @ as a block). -->
+            <p class="role">{{ job.role }} &#64; {{ job.company }}</p>
+            @if (job.client) {
+              <p class="muted">client: {{ job.client }}</p>
+            }
+            <ul class="list">
+              @for (point of job.highlights; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+            <p class="muted">stack: {{ job.stack.join(' · ') }}</p>
+          </div>
+        }
+
+        @case ('blank') {
+          <p class="line blank" aria-hidden="true"></p>
+        }
+      }
+    }
+
+    <!-- ── The prompt ──────────────────────────────────────────────
+         Hidden during the boot, then always the last line.
+         [value]="input()" shows the signal's text in the box.
+         (input)="onInput($event)" copies each keystroke back into the signal.
+         Together they keep box and signal in step, both ways. -->
+    @if (!booting()) {
+      <div class="prompt-row">
+        <label class="prompt" for="term-input">{{ prompt }}</label>
+        <input
+          id="term-input"
+          #cmdInput
+          class="cmd-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          [value]="input()"
+          (input)="onInput($event)"
+          (keydown)="onInputKeydown($event)"
+        />
+      </div>
+    }
+  </div>
+
+  <!-- ── Quick-command chips (great on phones) ───────────────────── -->
+  <div class="chips" aria-label="Quick commands">
+    @for (chip of chips; track chip) {
+      <!-- (click)="run(chip)" types and runs the command for you. -->
+      <button type="button" class="chip" (click)="run(chip)" [disabled]="booting()">{{ chip }}</button>
+    }
+  </div>
+</div>

@@ -1,0 +1,393 @@
+<!--
+  =====================================================================
+  newspaper.html — the printing-press layout for "The Daily Build".
+  ---------------------------------------------------------------------
+  QUICK KEY to the Angular syntax you'll see:
+    {{ value }}             show a value as text ("interpolation")
+    [prop]="code"           set a property from code ("property binding")
+    (event)="code"          run code when something happens ("event binding")
+    @if / @for / @let       show, repeat, or name things in the template
+    value | pipe : setting  format a value (date, currency, tenure...)
+    appReveal, appCountUp   shared directives (see src/app/shared/)
+
+  TEMPLATE GOTCHA: Angular treats { } and @ as special characters.
+    To print them as plain text, write &#123; &#125; and &#64;.
+  =====================================================================
+-->
+<div class="paper">
+  <!-- ═══════════════════════════ MASTHEAD ═════════════════════════ -->
+  <header class="masthead">
+    <div class="ears">
+      <!-- The little boxes on either side of a newspaper's name are called "ears". -->
+      <p class="ear">
+        <strong>Inside today</strong>
+        <!-- routerLink="." = stay on this version. fragment="lead" adds #lead,
+             which scrolls to the element with id="lead". -->
+        <a routerLink="." fragment="lead">OpsFloa, A1</a> ·
+        <a routerLink="." fragment="archives">Archives, B1</a> ·
+        <a routerLink="." fragment="classifieds">Classifieds, B4</a> ·
+        <a routerLink="." fragment="arts">Arts &amp; Leisure, C1</a>
+      </p>
+      <p class="ear weather" aria-label="Weather">
+        <span class="sun" aria-hidden="true">☀</span>
+        <span><strong>Sunny</strong><br />0% chance of bugs</span>
+      </p>
+    </div>
+
+    <h1 class="nameplate">The Daily Build</h1>
+    <p class="motto">Fresh code, delivered daily</p>
+
+    <!-- The dateline bar. The date pipe's pattern 'EEEE, MMMM d, y'
+         means: full weekday, full month, day number, year. -->
+    <div class="dateline">
+      <span>Vol. {{ volume }} · No. {{ issueNumber }}</span>
+      <span>{{ today | date: 'EEEE, MMMM d, y' }}</span>
+      <span>{{ data.profile.location }}</span>
+      <span>Free · no subscription required</span>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ A1: LEAD STORY ═══════════════════ -->
+  <section class="front" id="lead">
+    <article class="lead">
+      <p class="kicker">Business · Technology</p>
+      <h2 class="headline">
+        Local Developer Builds {{ linesHeadline }}-Line Operations Platform
+      </h2>
+      <p class="deck">And it bills customers every month.</p>
+      <p class="byline">By the Daily Build staff · {{ data.profile.location }}</p>
+
+      <!-- "cols" = newspaper-style columns. The CSS flows the text from
+           one column into the next, like water filling glasses in a row. -->
+      <div class="cols">
+        <!-- class "dropcap" makes the first letter big (see the CSS). -->
+        <p class="dropcap">
+          <span class="place">SURPRISE, Ariz.</span> — Working with AI as a development team,
+          {{ data.profile.name }} has built OpsFloa, {{ data.opsfloa.tagline | lowercase }}
+          Since {{ data.opsfloa.started | date: 'MMMM y' }}, the project has logged
+          {{ commits.value.toLocaleString('en-US') }}{{ commits.suffix }} commits {{ commits.detail }}
+          and {{ lines.value }}{{ lines.suffix }} {{ lines.label }}.
+        </p>
+
+        <!-- Quotes are the data's own first-person words, attributed to Norman. -->
+        <p>“{{ data.opsfloa.pitch }}” Norman said.</p>
+
+        <h3 class="subhead">What it runs</h3>
+        <p>The platform is split into {{ data.opsfloa.modules.length }} areas that share one set of data:</p>
+        <!-- @for repeats this paragraph once per module.
+             ANALOGY: a rubber stamp pressed once for each item on a list. -->
+        @for (m of data.opsfloa.modules; track m.id) {
+          <p class="runin"><strong>{{ m.name }}.</strong> {{ m.summary }}</p>
+        }
+
+        <h3 class="subhead">A business, not a demo</h3>
+        <p>
+          OpsFloa runs as a subscription business on Stripe, with a free plan for small crews,
+          paid plans that grow with the crew, and add-ons on top. {{ data.opsfloa.replaces }}
+          (See the Market Report on this page for prices.)
+        </p>
+
+        <h3 class="subhead">Built with AI</h3>
+        <p>“{{ data.opsfloa.aiStory }}” Norman said.</p>
+        <p>
+          The codebase backs that up with {{ tests.value.toLocaleString('en-US') }}{{ tests.suffix }}
+          {{ tests.label }}, {{ tests.detail }}.
+        </p>
+
+        <!-- A "fact box": a boxed list inside the article. -->
+        <aside class="factbox">
+          <p class="factbox-title">Under the hood</p>
+          <ul>
+            @for (item of data.opsfloa.engineering; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </aside>
+
+        <p>
+          Readers can try it free for 14 days at
+          <!-- [href] = property binding: the link comes from the data. -->
+          <a [href]="data.opsfloa.url" target="_blank" rel="noopener">opsfloa.com</a>.
+        </p>
+      </div>
+    </article>
+
+    <!-- ── The sidebar (right rail) ────────────────────────────────── -->
+    <aside class="rail">
+      <section class="box" appReveal>
+        <h3 class="box-title">By the Numbers</h3>
+        <ul class="numbers">
+          @for (s of data.opsfloa.stats; track s.label) {
+            <li>
+              <!-- [appCountUp] rolls the number up from 0 when it's seen. -->
+              <strong><span [appCountUp]="s.value"></span>{{ s.suffix }}</strong>
+              <span>{{ s.label }}<em>{{ s.detail }}</em></span>
+            </li>
+          }
+        </ul>
+        <p class="fine">Counted from the OpsFloa repository, {{ data.opsfloa.statsAsOf }}.</p>
+      </section>
+
+      <section class="box" appReveal [revealDelay]="100">
+        <h3 class="box-title">Market Report</h3>
+        <p class="fine">OpsFloa subscription prices, US dollars.</p>
+        <!-- A real <table>: rows (tr), header cells (th), data cells (td). -->
+        <table class="market">
+          <thead>
+            <tr>
+              <th scope="col">Sym</th>
+              <th scope="col">Monthly</th>
+              <th scope="col">Yearly</th>
+              <th scope="col">People</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of data.plans; track plan.id) {
+              <tr>
+                <!-- planTickers[plan.id] looks up the short symbol: 'business' → 'BIZ'. -->
+                <th scope="row">{{ planTickers[plan.id] }}</th>
+                <!-- currency settings: 'USD', show "$", '1.0-0' = no cents. -->
+                <td>{{ plan.monthly | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                <td>
+                  <!-- A plan with no yearly price shows a dash. -->
+                  @if (plan.yearly !== null) {
+                    {{ plan.yearly | currency: 'USD' : 'symbol' : '1.0-0' }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  @if (plan.maxSeats === null) {
+                    {{ plan.seatsIncluded }} + ${{ plan.extraSeatMonthly }}/ea
+                  } @else {
+                    up to {{ plan.maxSeats }}
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tbody class="addons">
+            @for (a of data.addOns; track a.id) {
+              <tr>
+                <th scope="row">{{ addOnTickers[a.id] }}</th>
+                <td>+{{ a.monthly | currency: 'USD' : 'symbol' : '1.0-0' }}</td>
+                <td colspan="2">{{ a.name }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="analysis"><strong>Analysis:</strong> {{ data.opsfloa.valueCompare }}</p>
+      </section>
+    </aside>
+  </section>
+
+  <!-- ── The clip-out coupon (the shared pricing calculator) ──────────
+       The calculator component is the same one the Classic version uses.
+       Here it's recolored to ink-on-paper with CSS variables (see the
+       .coupon rules in newspaper.css). Same engine, new paint job. -->
+  <section class="coupon" appReveal>
+    <p class="scissors" aria-hidden="true">✂</p>
+    <h3 class="coupon-title">Clip &amp; Save · Price a crew yourself</h3>
+    <p class="coupon-sub">Runs the same pricing rules OpsFloa uses. Drag the slider, tick the boxes.</p>
+    <app-pricing-calculator class="coupon-calc" />
+  </section>
+
+  <!-- ═══════════════════════════ OPINION / PROFILE ═════════════════ -->
+  <section class="profile" appReveal>
+    <div class="profile-main">
+      <p class="kicker">Profile</p>
+      <h2 class="headline small">Who Is {{ data.profile.name }}?</h2>
+      <p class="byline">A {{ data.profile.headline.toLowerCase() }} with {{ data.yearsExperience }} years on the job</p>
+      <div class="cols two">
+        <p class="dropcap">In Norman’s own words: “{{ data.profile.summary }}”</p>
+        <p>
+          Focus areas: {{ data.profile.focus }}. Before writing business software,
+          Norman earned a {{ data.education.degree }} from {{ data.education.school }}
+          in {{ data.education.year }} and spent five years programming games.
+        </p>
+      </div>
+    </div>
+    <!-- A pull quote: a short line lifted out of the story in big type. -->
+    <blockquote class="pullquote">
+      <p>“Effective on a development team or as a company’s sole developer.”</p>
+      <footer>— Norman</footer>
+    </blockquote>
+  </section>
+
+  <!-- ═══════════════════════════ B1: ARCHIVES ══════════════════════ -->
+  <section class="section" id="archives">
+    <h2 class="section-flag"><span>Section B</span> From the Archives</h2>
+    <div class="briefs">
+      <!--
+        @for over the briefs (job + headline pairs made in newspaper.ts).
+        "let i = $index" gives each one its position (0, 1, 2...),
+        used here to stagger the fade-in a little per story.
+      -->
+      @for (b of briefs; track b.job.id; let i = $index) {
+        <article class="brief" appReveal [revealDelay]="(i % 3) * 90">
+          <!-- @let saves a short name for this block. "job" beats typing b.job each time. -->
+          @let job = b.job;
+          <p class="brief-date">
+            <!-- '2025-07' | date: 'MMM y' → "Jul 2025".
+                 If end is null (current job), show "Present".
+                 A pipe inside a ternary needs its own ( ) brackets. -->
+            {{ job.start | date: 'MMM y' }} – {{ job.end ? (job.end | date: 'MMM y') : 'Present' }}
+            · {{ job.start | tenure: job.end }}
+          </p>
+          <h3 class="brief-head">{{ b.headline }}</h3>
+          <p class="brief-byline">
+            {{ job.role }}, {{ job.company }}
+            @if (job.client) {
+              <span> · for the {{ job.client }}</span>
+            }
+          </p>
+          @for (point of job.highlights; track point) {
+            <p>{{ point }}</p>
+          }
+          <!-- .join(' · ') glues the list into one line: "C# · SQL Server · IIS". -->
+          <p class="tools"><em>On the job:</em> {{ job.stack.join(' · ') }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ B4: CLASSIFIEDS ═══════════════════ -->
+  <section class="section" id="classifieds">
+    <h2 class="section-flag"><span>B4</span> Classifieds</h2>
+    <div class="ads">
+      <p class="ads-banner">SKILLS AVAILABLE · Inquire within</p>
+      @for (group of data.skillGroups; track group.name) {
+        <article class="ad">
+          <h3>{{ group.name }}</h3>
+          <p>{{ group.skills.join(', ') }}. Proven on the job. Call the editor.</p>
+        </article>
+      }
+      @for (p of data.sideProjects; track p.name) {
+        <article class="ad boxed">
+          <h3>Freelance · {{ p.year }}</h3>
+          <p><strong>{{ p.name }}</strong> ({{ p.place }}). {{ p.summary }}</p>
+        </article>
+      }
+      <article class="ad boxed">
+        <h3>Graduate</h3>
+        <p>{{ data.education.degree }}, {{ data.education.school }}, {{ data.education.year }}.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ C1: ARTS & LEISURE ═══════════════ -->
+  <section class="section arts" id="arts">
+    <h2 class="section-flag"><span>Section C</span> Arts &amp; Leisure</h2>
+
+    <!--
+      THE SPINNING "EXTRA!" PAGE
+      #extraStage is a name tag: newspaper.ts finds this box with
+      viewChild('extraStage') and starts the spin when it's on screen.
+
+      [class.spinning] / [class.landed] switch CSS classes on and off
+      from the extraState() signal:
+        waiting  → no class   → page hidden and tiny
+        spinning → .spinning  → the CSS spin animation plays
+        landed   → .landed    → the page rests, slightly tilted
+    -->
+    <div class="extra-stage" #extraStage>
+      <article
+        class="extra-page"
+        [class.spinning]="extraState() === 'spinning'"
+        [class.landed]="extraState() === 'landed'"
+        aria-label="Extra edition: the arcade opens"
+      >
+        <p class="extra-flag">The Daily Build · Extra Edition</p>
+        <h3 class="extra-cry">EXTRA! EXTRA!</h3>
+        <p class="extra-head">Arcade Opens: Phones Become Controllers</p>
+        <p class="extra-deck">
+          {{ data.games.length }} games · 0 installs · 0 accounts
+        </p>
+        <!-- A pretend newspaper photo, drawn with CSS dots (a "halftone"). -->
+        <figure class="halftone">
+          <p class="photo" aria-hidden="true">📺 📱📱📱📱</p>
+          <figcaption>Pictured: one TV, a room full of phones. (Artist’s rendering.)</figcaption>
+        </figure>
+        <!-- @for over the 3 "how it works" lines from the data. -->
+        <ol class="extra-steps">
+          @for (step of data.arcadeFacts.howItWorks; track step) {
+            <li>{{ step }}</li>
+          }
+        </ol>
+      </article>
+    </div>
+
+    <!-- (click)="printExtra()" = event binding: replay the spin. -->
+    <button type="button" class="replay" (click)="printExtra()">↺ Stop the presses (replay)</button>
+
+    <!--
+      THE LISTINGS
+      [class.shown] turns on once the page has landed, and the CSS
+      fades the listings in one after another using --i (each listing's
+      position), set with [style.--i]="i".
+    -->
+    <div class="listings" [class.shown]="extraState() === 'landed'">
+      <h3 class="listings-head">Now Playing</h3>
+      @for (g of liveGames; track g.id; let i = $index) {
+        <a class="listing" [href]="g.url" target="_blank" rel="noopener" [style.--i]="i">
+          <span class="listing-emoji" aria-hidden="true">{{ g.emoji }}</span>
+          <span class="listing-body">
+            <strong>{{ g.name }}</strong>
+            <span>{{ g.tagline }}</span>
+            <span class="listing-meta">
+              @if (g.players) {
+                {{ g.players }} players ·
+              }
+              {{ g.tags.join(' · ') }} · Admission free · Play ↗
+            </span>
+          </span>
+        </a>
+      }
+
+      <h3 class="listings-head">In Rehearsal <small>(works in progress)</small></h3>
+      @for (g of wipGames; track g.id; let i = $index) {
+        <!-- i + liveGames.length keeps the stagger going after the first list. -->
+        <a class="listing wip" [href]="g.url" target="_blank" rel="noopener" [style.--i]="i + liveGames.length">
+          <span class="listing-emoji" aria-hidden="true">{{ g.emoji }}</span>
+          <span class="listing-body">
+            <strong>{{ g.name }}</strong>
+            <span>{{ g.tagline }}</span>
+            <span class="listing-meta">
+              @if (g.players) {
+                {{ g.players }} players ·
+              }
+              {{ g.tags.join(' · ') }} · Preview ↗
+            </span>
+          </span>
+        </a>
+      }
+
+      <p class="editors-note">
+        <strong>Editor’s note:</strong> {{ data.arcadeFacts.aiStory }}
+        Built with {{ data.arcadeFacts.stack.join(', ') }}. Phones talk to each other directly over
+        WebRTC, so nobody installs anything. Full lineup at
+        <a [href]="data.arcadeUrl" target="_blank" rel="noopener">dwnorman47.github.io/davria-games</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ BACK PAGE: CONTACT ═══════════════ -->
+  <footer class="backpage" id="contact">
+    <div class="help-wanted" appReveal>
+      <h2>Help Wanted?</h2>
+      <p class="help-sub">Contact the Editor</p>
+      <p>The editor is open to full-stack roles in {{ data.profile.focus }}.</p>
+      <ul class="contact-list">
+        <!-- 'mailto:' + email = a link that opens the reader's email app. -->
+        <li><a [href]="'mailto:' + data.profile.email">✉ {{ data.profile.email }}</a></li>
+        <li><a [href]="data.profile.linkedin" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a [href]="data.profile.github" target="_blank" rel="noopener">GitHub</a></li>
+        <!-- download = save the file instead of opening it. -->
+        <li><a [href]="data.profile.resumeUrl" download>Résumé (PDF)</a></li>
+      </ul>
+    </div>
+    <p class="colophon">
+      © {{ year }} The Daily Build · {{ data.profile.name }} · Printed fresh by Angular every time you open this page.
+    </p>
+  </footer>
+</div>

@@ -1,0 +1,94 @@
+<!--
+  =====================================================================
+  cartridge-shelf.html
+  Top: the cabinet (screen + coin slot) and the "how it works" panel.
+  Below: the shelf of cartridges, one per real game.
+  =====================================================================
+-->
+<div class="intro">
+  <!-- #cabinet = a name tag the .ts file uses to find this element.
+       [attr.data-phase] writes the phase onto the element, e.g.
+       data-phase="coin", so the CSS can animate each step. -->
+  <div class="cabinet" #cabinet [attr.data-phase]="phase()">
+    <div class="screen">
+      <!-- @switch shows exactly one @case: the one matching phase(). -->
+      @switch (phase()) {
+        @case ('waiting') {
+          <p class="big blink">INSERT COIN</p>
+          <p class="small">1 COIN · 1 PLAY</p>
+        }
+        @case ('coin') {
+          <p class="big blink">COIN ACCEPTED</p>
+          <p class="small">CREDIT 01</p>
+        }
+        @case ('loading') {
+          <p class="small">LOADING {{ games.length }} CARTRIDGES…</p>
+          <!-- [style.width.%]="progress()" sets width: <progress>% on the fill. -->
+          <div class="bar" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+            <span class="fill" [style.width.%]="progress()"></span>
+          </div>
+          <p class="big">{{ loaded() }}/{{ games.length }}</p>
+        }
+        <!-- @default = any phase not listed above (here: 'shelf'). -->
+        @default {
+          <p class="big">{{ games.length }} GAMES READY</p>
+          <p class="small">PICK A CARTRIDGE ↓</p>
+        }
+      }
+    </div>
+
+    <!-- The coin slot. Pure decoration, so screen readers skip it. -->
+    <div class="slot-panel" aria-hidden="true">
+      <span class="coin">¢</span>
+      <span class="slot"></span>
+      <span class="slot-label">INSERT COIN</span>
+    </div>
+  </div>
+
+  <aside class="how">
+    <h3>PHONES ARE THE CONTROLLERS</h3>
+    <ol>
+      @for (step of data.arcadeFacts.howItWorks; track step) {
+        <li>{{ step }}</li>
+      }
+    </ol>
+    <p class="ai">{{ data.arcadeFacts.aiStory }}</p>
+    <ul class="stack">
+      @for (tool of data.arcadeFacts.stack; track tool) {
+        <li>{{ tool }}</li>
+      }
+    </ul>
+    <div class="controls">
+      <button type="button" (click)="play()">↺ REPLAY</button>
+      <button type="button" (click)="finish()" [disabled]="phase() === 'shelf'">SKIP ›</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ── The shelf ─────────────────────────────────────────────────────
+     [class.on] switches on in the 'shelf' phase; the CSS then slides
+     each cartridge in. [style.--i]="i" is each cartridge's position,
+     so each one waits a little longer than the one before it. -->
+<ul class="shelf" [class.on]="phase() === 'shelf'">
+  @for (game of games; track game.id; let i = $index) {
+    <li class="slot-item" [style.--i]="i">
+      <a class="cart" [href]="game.url" target="_blank" rel="noopener" [style.--accent]="game.accent">
+        <span class="grip" aria-hidden="true"></span>
+        <span class="label">
+          <span class="emoji" aria-hidden="true">{{ game.emoji }}</span>
+          <span class="name">{{ game.name }}</span>
+        </span>
+        <span class="tagline">{{ game.tagline }}</span>
+        <span class="meta">
+          <span class="status" [class.wip]="game.status === 'wip'">
+            {{ game.status === 'live' ? 'LIVE' : 'IN DEV' }}
+          </span>
+          @if (game.players) {
+            <span>{{ game.players }} PLAYERS</span>
+          }
+        </span>
+        <span class="play">PLAY ▶</span>
+      </a>
+    </li>
+  }
+</ul>
