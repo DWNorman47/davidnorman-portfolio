@@ -7,12 +7,11 @@
         Angular fills it in after it loads.
 
   ANALOGY: An empty picture frame on a wall.
-    Angular is the painter who paints inside the frame, and repaints
-    it when you switch versions, without ever taking the frame down.
+    Angular is the painter who paints the whole portfolio inside it.
 
-  TERM: "single-page app" (SPA) = one HTML page, many views.
-    Switching versions doesn't load a new page from the internet.
-    Angular just swaps what's inside the frame. That's why it feels instant.
+  TERM: "single-page app" (SPA) = one HTML page that Angular fills in.
+    Opening the terminal or jumping to a section never loads a new page
+    from the internet. Angular changes what's inside the frame.
   =====================================================================
 -->
 <html lang="en">
@@ -20,8 +19,8 @@
   <meta charset="utf-8">
   <title>David Norman · Full-Stack Developer</title>
 
-  <!-- <base href="/"> tells the router where the site's root is.
-       Every address like /classic or /arcade is measured from here.
+  <!-- <base href="/"> tells the browser and the router where the site's
+       root is. Paths like "shots/opsfloa/projects.webp" start from here.
        On GitHub Pages the site lives in a sub-folder, so the deploy
        workflow builds with --base-href /davidnorman-portfolio/,
        which rewrites this tag in the built copy. Locally it stays "/". -->
@@ -33,18 +32,13 @@
   <meta name="theme-color" content="#0b0e14">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-  <!-- Fonts from Google Fonts. Each version uses different ones:
-         Inter ................ Classic (clean and modern)
-         JetBrains Mono ....... Terminal and code snippets
-         Space Grotesk ........ Ops Dashboard
-         Press Start 2P ....... Arcade headings (pixel font)
-         Playfair Display,
-         Libre Baskerville,
-         UnifrakturMaguntia ... The Daily Build (newspaper)
+  <!-- Fonts from Google Fonts:
+         Inter ............ everything (clean and modern)
+         JetBrains Mono ... the terminal, keyboard keys, and small code bits
        "preconnect" = start the connection early so fonts arrive sooner. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;700&family=UnifrakturMaguntia&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
 </head>
 <body>
   <!-- <app-root> is a made-up tag. The browser doesn't know it.

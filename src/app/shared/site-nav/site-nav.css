@@ -1,0 +1,154 @@
+/* site-nav.css — the frosted bar stuck to the top of the screen. */
+
+.nav {
+  position: fixed; /* stays put while the page scrolls under it */
+  inset: 0 0 auto 0; /* top: 0, right: 0, bottom: auto, left: 0 → stuck to the top edge */
+  z-index: 1000; /* above the page (higher number = closer to you) */
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 max(16px, calc((100% - 1120px) / 2)); /* lines up with the page's 1120px column */
+  background: rgba(15, 27, 45, 0.86); /* the site's navy, see-through */
+  backdrop-filter: blur(14px) saturate(140%); /* frosted-glass look */
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e8eef7;
+}
+
+/* ── Name ──────────────────────────────────────────────────────────── */
+.brand {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #2dd4bf;
+  color: #042f2b;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* ── Section links ─────────────────────────────────────────────────── */
+.links {
+  display: flex;
+  gap: 4px;
+  min-width: 0; /* lets the row shrink and scroll instead of overflowing */
+  overflow-x: auto; /* on small screens, swipe sideways */
+  scrollbar-width: none;
+}
+.links::-webkit-scrollbar {
+  display: none;
+}
+.links a {
+  flex: none;
+  padding: 7px 11px;
+  border-radius: 8px;
+  color: #b9c6d8;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.links a:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+/* ── Buttons on the right ──────────────────────────────────────────── */
+.actions {
+  margin-left: auto; /* pushes this group to the far right */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.term-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: transparent;
+  color: #5eead4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.term-btn:hover,
+.term-btn.is-on {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: #2dd4bf;
+}
+.term-btn kbd {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b9c6d8;
+  font: inherit;
+  font-size: 12px;
+}
+
+.resume {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: #2dd4bf;
+  color: #042f2b;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.resume:hover {
+  background: #5eead4;
+}
+
+/* "@media" = rules that only apply on certain screen sizes. */
+@media (max-width: 980px) {
+  .name,
+  .term-label {
+    display: none;
+  }
+  /* When the links don't all fit, fade out the right edge so it's clear
+     there's more to swipe to. A mask hides whatever is under its
+     transparent part: solid black = fully visible, transparent = hidden. */
+  .links {
+    mask-image: linear-gradient(to right, #000 80%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 80%, transparent);
+    padding-right: 24px;
+  }
+}
+@media (max-width: 640px) {
+  .nav {
+    gap: 10px;
+  }
+  .term-btn kbd {
+    display: none; /* phones have no ` key to press */
+  }
+  .links a {
+    padding: 7px 8px;
+  }
+}

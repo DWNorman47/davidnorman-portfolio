@@ -15,8 +15,8 @@
  *   Same inputs → same answer, every time. Like a calculator button.
  *   That makes it easy to test (see pricing.spec.ts).
  *
- * WHO USES THIS: shared/pricing-calculator, plus any version that
- * wants to show a price (the Terminal "pricing" command, for example).
+ * WHO USES THIS: shared/pricing-calculator (on the home page) and the
+ * terminal's "pricing" command. Both get the same answer from the same math.
  * ===================================================================== */
 import { AddOn, AddOnId, Plan, PlanId } from './portfolio.models';
 

@@ -10,67 +10,86 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   height: 100%;
-  padding: 18px;
   border-radius: 16px;
   background: var(--card-bg, #121826);
   color: var(--card-text, #e8ecf2);
   border: 1px solid var(--card-border, rgba(255, 255, 255, 0.09));
   text-decoration: none;
-  overflow: hidden;
+  overflow: hidden; /* clips the picture to the rounded top corners */
   transition:
     transform 0.25s ease,
     border-color 0.25s ease,
     box-shadow 0.25s ease;
 }
-
-/* A soft glow in the game's color, in the top-right corner.
-   ::before = an extra decorative layer the CSS draws itself. */
-.card::before {
-  content: '';
-  position: absolute;
-  inset: -40% -40% auto auto;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.16;
-  filter: blur(30px);
-  pointer-events: none; /* clicks pass straight through it */
-}
-
 .card:hover {
   transform: translateY(-4px);
   border-color: var(--accent);
   box-shadow: 0 14px 40px -18px var(--accent);
 }
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* ── The picture area ────────────────────────────────────────────── */
+.media {
+  position: relative; /* so the status badge can sit on top of it */
+  display: block;
+  aspect-ratio: 16 / 9; /* always the same shape, picture or not */
+  border-bottom: 1px solid var(--card-border, rgba(255, 255, 255, 0.09));
+  overflow: hidden;
 }
-.emoji {
-  font-size: 30px;
-  line-height: 1;
+.media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* fill the box, trimming edges if the shape differs */
+  transition: transform 0.4s ease;
 }
+.card:hover .media img {
+  transform: scale(1.04); /* a gentle zoom on hover */
+}
+
+/* No screenshot yet: the emoji on a soft wash of the game's color.
+   color-mix() blends two colors: here, 30% accent into the card color. */
+.emoji-tile {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 44px;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--accent) 8%, var(--card-bg, #121826));
+}
+
 .status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 3px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 22%, transparent); /* the accent color, faded */
+  background: rgba(6, 10, 20, 0.78);
   color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .status.wip {
-  background: transparent;
-  border: 1px dashed var(--card-muted, #8b97a8);
-  color: var(--card-muted, #8b97a8);
+  border-style: dashed;
+  color: var(--card-muted, #a3adbd);
+  border-color: var(--card-muted, #8b97a8);
 }
 
+/* ── The words ───────────────────────────────────────────────────── */
+.body {
+  flex: 1; /* grows so every card in a row is the same height */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+.emoji {
+  font-size: 18px;
+}
 h3 {
   font-size: 18px;
   font-weight: 700;
@@ -79,7 +98,7 @@ h3 {
 p {
   font-size: 14px;
   color: var(--card-muted, #a3adbd);
-  flex: 1; /* grows to push the tags and "Play" to the bottom */
+  flex: 1; /* pushes the tags and "Play" to the bottom */
 }
 
 .tags {

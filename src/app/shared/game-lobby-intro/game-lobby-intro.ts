@@ -80,7 +80,7 @@ export class GameLobbyIntro {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    // Cancel all timers if this component is removed (you switch versions).
+    // Cancel all timers if this component is removed from the page.
     this.destroyRef.onDestroy(() => this.clearTimers());
 
     // Start the movie when the stage is at least half on screen.

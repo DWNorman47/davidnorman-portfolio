@@ -5,11 +5,75 @@
  * the lines of one coloring-book picture.
  * ===================================================================== */
 
-/* The version bar is "fixed" (it floats over the page), so push the
+/* The nav bar is "fixed" (it floats over the page), so push the
    content down by the bar's height or the bar would cover it.
    --bar-h is a CSS variable defined in src/styles.css. */
 .stage {
   display: block;
   padding-top: var(--bar-h);
   min-height: 100dvh; /* dvh = "dynamic viewport height": the visible screen height, even on phones */
+}
+
+/* ── The terminal pop-over ─────────────────────────────────────────── */
+
+/* The dimmed page behind the terminal. */
+.term-backdrop {
+  position: fixed;
+  inset: var(--bar-h) 0 0 0; /* everything below the nav bar */
+  z-index: 900; /* above the page, below the nav bar (1000) */
+  background: rgba(4, 8, 14, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* The panel that drops down from under the nav bar, like the
+   pull-down console in a PC game. */
+.term-drawer {
+  position: fixed;
+  top: var(--bar-h);
+  left: 0;
+  right: 0;
+  z-index: 950;
+  height: min(78dvh, 720px); /* most of the screen, but not taller than 720px */
+  padding: 12px;
+  display: flex; /* lets the terminal stretch to fill the panel */
+}
+
+.term-loading {
+  margin: auto;
+  color: #7cf29a;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* The animation classes used by animate.enter / animate.leave in app.html.
+   @keyframes describes a short movie: where it starts ("from") and,
+   for the leave ones, where it ends ("to"). */
+.drop-in {
+  animation: drop-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lift-out {
+  animation: drop-in 0.18s ease-in reverse; /* the same movie, played backwards */
+}
+.fade-in {
+  animation: fade 0.28s ease;
+}
+.fade-out {
+  animation: fade 0.18s ease reverse;
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .term-drawer {
+    height: calc(100dvh - var(--bar-h)); /* the whole screen on phones */
+    padding: 6px;
+  }
 }

@@ -5,7 +5,7 @@
  *   Every color below reads a variable with a fallback:
  *     var(--calc-accent, #14b8a6)  = "use --calc-accent if someone set it,
  *                                     otherwise teal".
- *   A version can recolor the calculator from the OUTSIDE:
+ *   The page using it can recolor the calculator from the OUTSIDE:
  *     app-pricing-calculator { --calc-accent: hotpink; }
  *   ANALOGY: a rental car. It comes in a default color, but the
  *   renter can ask for a different paint job without opening the engine.

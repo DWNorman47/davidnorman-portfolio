@@ -1,22 +1,56 @@
 <!--
   =====================================================================
   app.html — the root layout.
-  GIST: The button bar on top, then the current version underneath.
+  GIST: The nav bar on top, the page underneath, and the terminal
+        pop-over (only while it's open).
   =====================================================================
 -->
 
-<!-- The version switcher. This tag is the VersionBar component
-     (src/app/shared/version-bar/). The "/>" closes it right away
-     because it has nothing inside it. -->
-<app-version-bar />
+<!-- The nav bar (src/app/shared/site-nav/). "/>" closes the tag right
+     away because nothing goes inside it. -->
+<app-site-nav />
 
 <!-- <main> = "the main content of this page" (helps screen readers). -->
 <main class="stage">
   <!--
-    <router-outlet> is an empty slot.
-    The router looks at the address bar (/classic, /arcade, ...)
-    and drops the matching version component in here.
-    ANALOGY: a picture frame whose picture changes when you click the remote.
+    <router-outlet> is an empty slot. The router looks at the address
+    and drops the matching page in here. This site has one page (Home),
+    so it always shows that.
   -->
   <router-outlet />
 </main>
+
+<!--
+  ── The bonus terminal ─────────────────────────────────────────────
+  @if: only build the terminal while the switch is on.
+  Closing it removes it from the page completely, which also stops
+  its timers (terminal.ts cleans up when it's removed).
+
+  animate.enter / animate.leave (Angular 22): add a CSS class when the
+  element appears or disappears. The classes play the slide and fade
+  animations in app.css. For leave, Angular waits for the animation to
+  finish before removing the element, so it slides away instead of
+  vanishing. ANALOGY: a stage curtain that closes before the set is
+  taken down.
+-->
+@if (terminal.isOpen()) {
+  <!-- The dark layer behind the terminal. Clicking it closes the terminal. -->
+  <div class="term-backdrop" animate.enter="fade-in" animate.leave="fade-out" (click)="terminal.close()"></div>
+
+  <!-- role="dialog" + aria-modal tell screen readers "a window opened
+       on top of the page; focus on this". -->
+  <div class="term-drawer" role="dialog" aria-modal="true" aria-label="Terminal" animate.enter="drop-in" animate.leave="lift-out">
+    <!--
+      @defer (on immediate) = start downloading the terminal's code the
+      moment this block appears. Visitors who never open the terminal
+      never download it at all.
+      @placeholder shows until the code arrives (usually a blink).
+      ANALOGY: a restaurant that cooks a dish only when it's ordered.
+    -->
+    @defer (on immediate) {
+      <app-terminal />
+    } @placeholder {
+      <p class="term-loading">booting…</p>
+    }
+  </div>
+}

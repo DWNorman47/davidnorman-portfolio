@@ -6,22 +6,38 @@
   [style.--accent] sets a CSS variable to this game's own color.
 -->
 <a class="card" [href]="game().url" target="_blank" rel="noopener" [style.--accent]="game().accent">
-  <span class="top">
-    <span class="emoji" aria-hidden="true">{{ game().emoji }}</span>
+  <!--
+    The picture at the top of the card.
+    "@if (game().shot; as shot)" = if this game has a screenshot, show it
+    (and call it "shot"). @else = no screenshot yet (games still in
+    progress): show the game's emoji on a wash of its color instead,
+    so every card still has a picture area the same size.
+  -->
+  <span class="media">
+    @if (game().shot; as shot) {
+      <!-- loading="lazy" = don't download until it's about to scroll into view.
+           width/height = the image's real size, so space is saved for it. -->
+      <img [src]="shot" [alt]="'Screenshot of ' + game().name" width="640" height="360" loading="lazy" />
+    } @else {
+      <span class="emoji-tile" aria-hidden="true">{{ game().emoji }}</span>
+    }
     <!-- [class.wip]="..." adds the "wip" class only when the condition is true. -->
     <span class="status" [class.wip]="game().status === 'wip'">
       {{ game().status === 'live' ? 'Live' : 'In progress' }}
     </span>
   </span>
-  <h3>{{ game().name }}</h3>
-  <p>{{ game().tagline }}</p>
-  <ul class="tags">
-    @for (tag of game().tags; track tag) {
-      <li>{{ tag }}</li>
-    }
-    @if (game().players) {
-      <li>{{ game().players }} players</li>
-    }
-  </ul>
-  <span class="play">Play in your browser <span aria-hidden="true">↗</span></span>
+
+  <span class="body">
+    <h3><span class="emoji" aria-hidden="true">{{ game().emoji }}</span> {{ game().name }}</h3>
+    <p>{{ game().tagline }}</p>
+    <ul class="tags">
+      @for (tag of game().tags; track tag) {
+        <li>{{ tag }}</li>
+      }
+      @if (game().players) {
+        <li>{{ game().players }} players</li>
+      }
+    </ul>
+    <span class="play">Play in your browser <span aria-hidden="true">↗</span></span>
+  </span>
 </a>

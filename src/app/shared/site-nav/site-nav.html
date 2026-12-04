@@ -1,0 +1,47 @@
+<!--
+  =====================================================================
+  site-nav.html — the top bar.
+  =====================================================================
+-->
+<header class="nav">
+  <!-- routerLink="/" = the home page. fragment="top" adds #top,
+       which scrolls to the element with id="top" (the hero).
+       The router does the scrolling (anchorScrolling in app.config.ts). -->
+  <a class="brand" routerLink="/" fragment="top">
+    <span class="mark" aria-hidden="true">DN</span>
+    <span class="name">{{ data.profile.name }}</span>
+  </a>
+
+  <!-- One link per section. @for repeats the <a> once per item in links.
+       [fragment]="link.id" is a PROPERTY BINDING: the fragment comes from
+       code ("about", "opsfloa"...) instead of being typed out six times. -->
+  <nav class="links" aria-label="Sections">
+    @for (link of links; track link.id) {
+      <a routerLink="/" [fragment]="link.id">{{ link.label }}</a>
+    }
+  </nav>
+
+  <div class="actions">
+    <!--
+      (click)="terminal.toggle()" flips the shared terminal switch.
+      [class.is-on] lights the button while the terminal is open.
+      [attr.aria-expanded] = "true"/"false": tells screen readers whether
+      the thing this button controls is open right now.
+    -->
+    <button
+      type="button"
+      class="term-btn"
+      [class.is-on]="terminal.isOpen()"
+      [attr.aria-expanded]="terminal.isOpen()"
+      (click)="terminal.toggle()"
+      title="Open the terminal (shortcut: the ` key)"
+    >
+      <span class="prompt" aria-hidden="true">❯_</span>
+      <span class="term-label">Terminal</span>
+      <kbd aria-hidden="true">`</kbd>
+    </button>
+
+    <!-- download = save the file instead of opening it. -->
+    <a class="resume" [href]="data.profile.resumeUrl" download>Résumé</a>
+  </div>
+</header>

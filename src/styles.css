@@ -1,15 +1,15 @@
 /* =====================================================================
  * styles.css — GLOBAL styles (they apply to the whole site)
  * ---------------------------------------------------------------------
- * GIST: Rules every version shares: a reset, the button bar height,
+ * GIST: Rules the whole site shares: a reset, the nav bar height,
  *       and the classes the shared directives switch on and off.
  *
  * ANALOGY: The building code for an apartment building.
- *   Every apartment (version) decorates its own rooms however it likes,
- *   but they all follow the same building code.
+ *   Every apartment (component) decorates its own rooms however it
+ *   likes, but they all follow the same building code.
  *
  * GLOBAL vs. COMPONENT styles:
- *   - Styles next to a component (like classic.css) are "scoped".
+ *   - Styles next to a component (like home.css) are "scoped".
  *     Angular makes them affect only that component.
  *   - Styles in THIS file are not scoped. They reach everywhere.
  *   So keep this file small: only things truly shared.
@@ -19,8 +19,11 @@
    TERM: "CSS variable" (custom property) = a named value you can reuse,
    written --name and read with var(--name). Like a labeled paint can. */
 :root {
-  --bar-h: 56px; /* height of the version button bar */
-  color-scheme: dark;
+  --bar-h: 56px; /* height of the nav bar along the top */
+  /* Tells the browser the page is mostly light, so its own parts
+     (scrollbars, checkboxes) are drawn light. The terminal and the
+     calculator card set "dark" for themselves. */
+  color-scheme: light;
 }
 
 /* border-box: an element's width INCLUDES its padding and border.
@@ -48,7 +51,7 @@ body {
 }
 
 /* Browsers add space above and below headings and paragraphs.
-   Zero it, so each version decides its own spacing. */
+   Zero it, so each component decides its own spacing. */
 h1,
 h2,
 h3,
@@ -103,15 +106,6 @@ input {
 .reveal.is-visible {
   opacity: 1;
   transform: none;
-}
-
-/* ---------------------------------------------------------------------
- * View Transitions: the cross-fade when switching versions
- * (switched on in app.config.ts with withViewTransitions()).
- * --------------------------------------------------------------------- */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.35s;
 }
 
 /* ---------------------------------------------------------------------

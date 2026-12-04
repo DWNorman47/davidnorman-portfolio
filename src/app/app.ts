@@ -1,14 +1,17 @@
 /* =====================================================================
  * app.ts — the ROOT component. Every other piece lives inside it.
  * ---------------------------------------------------------------------
- * GIST: Draws the version button bar at the top, and below it,
- *       a slot where the chosen version appears.
+ * GIST: Draws three things:
+ *         1. the nav bar along the top,
+ *         2. the page itself (the router puts the Home page here),
+ *         3. the bonus terminal, which drops down over the page
+ *            when someone opens it.
  *
- * ANALOGY: A TV.
- *   - The version bar is the row of buttons on the front of the TV.
- *   - <router-outlet> is the screen. It shows whichever channel
- *     (version) the router says is on.
- *   - The TV itself never changes. Only what's on the screen does.
+ * ANALOGY: A house.
+ *   - The nav bar is the hallway: always there, leads everywhere.
+ *   - <router-outlet> is the main room where the page is shown.
+ *   - The terminal is a pull-down attic ladder. Folded away until
+ *     someone pulls the cord (the ❯_ button or the ` key).
  *
  * TERM: "component"
  *   A reusable piece of the page with three parts:
@@ -21,9 +24,11 @@
  *   A decorator: a label on the class that tells Angular
  *   "this class is a component, and here are its settings".
  * ===================================================================== */
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { VersionBar } from './shared/version-bar/version-bar';
+import { SiteNav } from './shared/site-nav/site-nav';
+import { Terminal } from './terminal/terminal';
+import { TerminalLauncher } from './terminal/terminal-launcher';
 
 @Component({
   // selector = the HTML tag name for this component.
@@ -31,14 +36,47 @@ import { VersionBar } from './shared/version-bar/version-bar';
   selector: 'app-root',
 
   // imports = other building blocks this component's HTML uses.
-  // If app.html uses <app-version-bar>, VersionBar must be listed here.
   // ANALOGY: a recipe's ingredient list. Use it in the recipe? List it.
-  imports: [RouterOutlet, VersionBar],
+  //
+  // Terminal is listed, but app.html only uses it inside @defer.
+  // Angular notices that and puts the terminal's code in a SEPARATE file
+  // that downloads only when someone opens the terminal.
+  imports: [RouterOutlet, SiteNav, Terminal],
 
   templateUrl: './app.html',
   styleUrl: './app.css',
+
+  // "host" = settings for this component's own tag (<app-root>).
+  // '(window:keydown)' listens for key presses ANYWHERE on the page.
+  host: { '(window:keydown)': 'onKeydown($event)' },
 })
 export class App {
-  // Empty on purpose! The root only arranges the layout.
-  // The real work happens in the version bar and the versions.
+  /** The shared on/off switch for the terminal (see terminal-launcher.ts). */
+  protected readonly terminal = inject(TerminalLauncher);
+
+  /**
+   * Keyboard shortcuts for the terminal:
+   *   `    opens or closes it (like the console in many PC games)
+   *   Esc  closes it
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.terminal.isOpen()) {
+      this.terminal.close();
+      return;
+    }
+
+    if (event.key !== '`' || event.ctrlKey || event.metaKey || event.altKey) return;
+
+    // Don't steal the ` key while someone types in a normal text box.
+    // The terminal's own text box is the exception: there, ` closes it.
+    // "instanceof Element" first: a key event can be aimed at the whole
+    // document, which isn't an element and has no .closest() to call.
+    const target = event.target;
+    const typing = target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]');
+    const inTerminal = target instanceof Element && target.closest('app-terminal');
+    if (typing && !inTerminal) return;
+
+    event.preventDefault(); // don't type a ` character anywhere
+    this.terminal.toggle();
+  }
 }

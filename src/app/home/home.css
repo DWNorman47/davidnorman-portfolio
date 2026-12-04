@@ -1,0 +1,1079 @@
+/* =====================================================================
+ * home.css — the look of the home page.
+ * ---------------------------------------------------------------------
+ * COLOR RHYTHM (kept calm on purpose):
+ *   dark  · hero
+ *   light · quick facts, about, OpsFloa
+ *   dark  · games (so the lobby animation glows)
+ *   light · experience, skills
+ *   dark  · contact
+ *   Three dark bands, evenly spaced, with light sections between.
+ *
+ * ONE ACCENT: teal. Brighter teal on dark backgrounds, deeper teal on
+ *   light ones (so it's easy to read). Amber only for money (prices).
+ *
+ * All colors are CSS variables on :host, so the whole look can be
+ * re-themed by changing a handful of lines here.
+ * ===================================================================== */
+
+:host {
+  /* :host = <app-home>, this component's own tag. */
+  --navy: #0f1b2d;
+  --teal: #2dd4bf; /* on dark backgrounds */
+  --teal-ink: #0f766e; /* on light backgrounds */
+  --teal-wash: #ecfdf9; /* a very light teal, for selected things */
+  --amber-ink: #b45309; /* money, on light backgrounds */
+  --paper: #f6f7f9;
+  --white: #ffffff;
+  --ink: #0f172a;
+  --muted: #5b6577;
+  --line: #e3e7ee;
+  --on-dark: #b9c6d8; /* body text on navy */
+
+  display: block;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* A centered column with side padding. Used by every section. */
+.wrap {
+  width: min(1120px, 100% - 32px); /* 1120px wide, or the screen minus 16px each side */
+  margin-inline: auto;
+}
+
+.section {
+  padding: 96px 0;
+}
+.section h2,
+.contact h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin-bottom: 18px;
+}
+.kicker {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-ink);
+  margin-bottom: 12px;
+}
+.section-lead {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 680px;
+  margin-bottom: 32px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-primary {
+  background: var(--teal);
+  color: #042f2b;
+  border: 0;
+}
+.btn-ghost {
+  /* only used on dark backgrounds */
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+.btn-ghost:hover {
+  border-color: var(--teal);
+}
+.btn-outline {
+  /* the light-background version of a secondary button */
+  border: 1px solid var(--teal-ink);
+  background: var(--white);
+  color: var(--teal-ink);
+}
+.btn-outline:hover {
+  background: var(--teal-wash);
+}
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cta-row.center {
+  justify-content: center;
+}
+
+/* Screenshots inside <app-browser-frame>. Every screenshot is shown at
+   the same 16:9 shape, so switching pictures never makes the page jump.
+   object-fit: cover = fill the shape, trimming the bottom if needed
+   (object-position: top keeps the top of the screen visible). */
+.shot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top center;
+}
+
+/* ── Hero (dark) ─────────────────────────────────────────────────── */
+.hero {
+  padding: 96px 0 88px;
+  color: #fff;
+  /* A faint grid on navy, like blueprint paper. Each linear-gradient
+     draws one thin line per tile; background-size sets the tile size. */
+  background:
+    linear-gradient(rgba(94, 234, 212, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(94, 234, 212, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(ellipse at 85% 30%, #1d3557, transparent 60%),
+    var(--navy);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 56px;
+  align-items: center;
+}
+.eyebrow {
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(44px, 5.6vw, 72px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.lead {
+  margin-top: 18px;
+  font-size: clamp(18px, 2vw, 21px);
+  color: #c9d3e1;
+  max-width: 520px;
+}
+.builds {
+  margin: 20px 0 30px;
+  font-size: 19px;
+  color: #c9d3e1;
+  min-height: 1.6em;
+}
+.build-stack {
+  /* An inline grid where every word sits in the SAME cell (grid-area 1/1),
+     stacked on top of each other. The box is as wide as the longest word,
+     so the line doesn't jump around when the word changes. */
+  display: inline-grid;
+  margin-left: 6px;
+  vertical-align: bottom;
+}
+.build-word {
+  grid-area: 1 / 1;
+  color: #fff;
+  font-weight: 700;
+  border-bottom: 3px solid var(--teal);
+  justify-self: start;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+.build-word.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+/* The "open my terminal" invitation under the buttons. */
+.term-teaser {
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #9fb0c6;
+  font-size: 14px;
+  cursor: pointer;
+}
+.term-teaser:hover {
+  color: #fff;
+}
+.term-prompt {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: var(--teal);
+}
+.term-teaser kbd {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.hero-shot {
+  margin: 0;
+  /* A deeper shadow, because the frame sits on a dark background.
+     --frame-shadow is read by browser-frame.css (CSS variables pass
+     through Angular's style scoping). */
+  --frame-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75);
+}
+.hero-shot figcaption {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #8fa0b7;
+}
+
+/* ── Quick facts strip ───────────────────────────────────────────── */
+.stats-strip {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stat {
+  padding: 28px 20px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  border-left: 1px solid var(--line);
+}
+.stat:first-child {
+  border-left: 0;
+}
+.stat strong {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.stat strong.stat-text {
+  /* "1 yr 10 mos" is words, not one number: a bit smaller so it fits. */
+  font-size: 30px;
+}
+.stat > span {
+  /* ">" = only the label span directly inside .stat, not the number inside <strong> */
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── About ───────────────────────────────────────────────────────── */
+.about-text {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 780px;
+}
+.pillars {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.pillar {
+  padding: 26px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.pillar-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--teal-wash);
+  color: var(--teal-ink);
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+.pillar h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.pillar p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ── OpsFloa (light) ─────────────────────────────────────────────── */
+.opsfloa {
+  background: var(--white);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ops-title {
+  max-width: 900px;
+}
+.money {
+  color: var(--amber-ink);
+}
+.ops-pitch {
+  font-size: 18px;
+  color: var(--muted);
+  max-width: 820px;
+}
+.ops-copy {
+  font-size: 17px;
+  color: #334155;
+  max-width: 780px;
+}
+
+/* Each of the five steps: a line on top, then a numbered label. */
+.step {
+  margin-top: 64px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal-ink);
+}
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--navy);
+  color: var(--teal);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+.ops-sub {
+  margin: 48px 0 16px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+/* 01 · The problem */
+.problem {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.pains {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.pains li {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #fdf2f2;
+  border: 1px solid #f6d5d5;
+  color: #8a5a5a;
+  font-size: 14.5px;
+  text-decoration: line-through; /* crossed out: the old way */
+  text-decoration-color: #d98c8c;
+}
+.swap-arrow {
+  font-size: 28px;
+  color: var(--muted);
+}
+.one-login {
+  padding: 16px 22px;
+  border-radius: 14px;
+  background: var(--teal-wash);
+  border: 1px solid #a7e9dc;
+  color: var(--teal-ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* 02 · What I built: the screenshot tour.
+   Big picture on the left (caption under it), a list of small
+   thumbnails on the right. grid-template-areas names the spots,
+   like labeling the squares on a floor plan. */
+.tour {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  grid-template-areas:
+    'shot    thumbs'
+    'caption thumbs';
+  gap: 12px 24px;
+  align-items: start; /* each piece keeps its own height (no stretching) */
+}
+.tour app-browser-frame {
+  grid-area: shot;
+}
+.tour-caption {
+  grid-area: caption;
+  font-size: 15px;
+  color: var(--muted);
+}
+.thumbs {
+  grid-area: thumbs;
+  display: grid;
+  gap: 8px;
+}
+.thumb {
+  display: grid;
+  grid-template-columns: 96px 1fr; /* small picture, then the label */
+  align-items: center;
+  gap: 12px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.thumb:hover {
+  border-color: #a7e9dc;
+}
+.thumb.active {
+  border-color: var(--teal-ink);
+  background: var(--teal-wash);
+  color: var(--teal-ink);
+}
+
+/* 02 · Module explorer */
+.modules {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  gap: 18px;
+}
+.module-tabs {
+  display: grid;
+  gap: 4px;
+}
+.module-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #334155;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.module-tab:hover {
+  background: var(--paper);
+}
+.module-tab.active {
+  background: var(--teal-wash);
+  border-color: #a7e9dc;
+  color: var(--teal-ink);
+}
+.module-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--teal-ink);
+  flex: none;
+}
+.module-panel {
+  padding: 28px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.module-panel h4 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.module-panel h4 .module-icon {
+  background: var(--white);
+}
+.module-summary {
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 18px;
+}
+.feature-list li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 15px;
+}
+.feature-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+
+/* 03 · The proof */
+.ops-stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+}
+.ops-stat {
+  padding: 18px 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.ops-stat strong {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--teal-ink);
+  letter-spacing: -0.02em;
+}
+.ops-stat-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.ops-stat-detail {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.footnote {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* 04 · How it makes money */
+.plans {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.plan {
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.plan-featured {
+  border-color: #f2c88f;
+  background: #fffbf3;
+}
+.plan h4 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.plan-price {
+  margin: 8px 0 10px;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.plan-price span {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.plan-pitch {
+  font-size: 14.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.plan ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: #334155;
+}
+.addons-row {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.addons-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.addon-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  font-size: 14px;
+}
+.addon-chip strong {
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+.value-line {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-left: 3px solid #f59e0b;
+  background: #fffbf3;
+  border-radius: 0 12px 12px 0;
+  color: #78350f;
+  max-width: 820px;
+}
+.calc-open {
+  margin-top: 28px;
+}
+
+/* The calculator card stays dark: it reads like a little device sitting
+   on the page. The variables re-theme the shared calculator component
+   from the outside (see pricing-calculator.css). */
+.calc-card {
+  margin-top: 28px;
+  padding: 30px;
+  border-radius: 22px;
+  background: var(--navy);
+  color: #e8eef7;
+  color-scheme: dark; /* the slider and checkboxes are drawn for a dark background */
+}
+.calc-title {
+  font-size: 22px;
+}
+.calc-sub {
+  color: #8fa0b7;
+  margin: 4px 0 22px;
+}
+.calc-theme {
+  --calc-accent: var(--teal);
+  --calc-accent-ink: #042f2b;
+  --calc-muted: #8fa0b7;
+}
+
+/* 05 · How AI helped */
+.ai-block {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.stack-chips {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stack-chips li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: #334155;
+}
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+}
+.check-list li::before {
+  content: '✓ ';
+  color: var(--teal-ink);
+  font-weight: 700;
+}
+.ops-cta {
+  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ── Games (dark, so the lobby glows) ────────────────────────────── */
+.games {
+  background: var(--navy);
+  color: #e8eef7;
+}
+.games .kicker {
+  color: var(--teal);
+}
+.games .section-lead {
+  color: var(--on-dark);
+}
+.lobby-placeholder {
+  aspect-ratio: 16 / 7;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: #8fa0b7;
+}
+.games-more {
+  margin-top: 28px;
+  font-size: 14px;
+  color: #8fa0b7;
+}
+.games-more a {
+  color: var(--teal);
+}
+
+/* ── Experience timeline ─────────────────────────────────────────── */
+.timeline {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  position: relative;
+}
+/* The vertical line down the left side. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 180px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--line);
+}
+.job {
+  position: relative;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 32px;
+  padding: 0 0 36px;
+}
+/* The dot on the line for each job. */
+.job::before {
+  content: '';
+  position: absolute;
+  left: 174px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 3px solid var(--teal-ink);
+}
+.job-when {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  padding-right: 24px;
+}
+.tenure {
+  font-weight: 500;
+  color: var(--muted);
+}
+.job-body {
+  padding: 22px 24px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.job-body h3 {
+  font-size: 19px;
+}
+.at {
+  color: var(--teal-ink);
+  font-weight: 600;
+}
+.job-note {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-top: 2px;
+}
+.job-points {
+  margin: 12px 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #334155;
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips li {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #334155;
+}
+
+/* ── Skills ──────────────────────────────────────────────────────── */
+.skills {
+  background: var(--white);
+  border-top: 1px solid var(--line);
+}
+
+/* The core skills: big tiles, four to a row. */
+.core-skills {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.core-skills li {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal-ink); /* a teal stripe along the top */
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Everything else: one quiet line per group. */
+.skill-rows {
+  margin: 28px 0 0;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.skill-row dt {
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.skill-row dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.extras {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.extra {
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  color: #334155;
+  font-size: 15px;
+}
+.extra h3 {
+  font-size: 16px;
+  color: var(--ink);
+}
+
+/* ── Contact (dark) ──────────────────────────────────────────────── */
+.contact {
+  padding: 100px 0 60px;
+  text-align: center;
+  color: #fff;
+  background: var(--navy);
+}
+.contact-lead {
+  color: var(--on-dark);
+  font-size: 18px;
+  margin-bottom: 28px;
+}
+.fine {
+  margin-top: 56px;
+  font-size: 13px;
+  color: #7d8ea6;
+}
+.fine-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── Smaller screens ─────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .hero-shot {
+    max-width: 640px;
+  }
+  .ops-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .modules {
+    grid-template-columns: 1fr;
+  }
+  .module-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .core-skills {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* One column: picture, caption, then the thumbnails as a row you can swipe. */
+  .tour {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'shot'
+      'caption'
+      'thumbs';
+  }
+  .thumbs {
+    grid-auto-flow: column;
+    grid-auto-columns: 140px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .thumb {
+    grid-template-columns: 1fr; /* label under the picture */
+    gap: 6px;
+  }
+}
+@media (max-width: 860px) {
+  .problem,
+  .ai-block,
+  .extras {
+    grid-template-columns: 1fr;
+  }
+  .pains {
+    display: flex; /* the crossed-out chips sit side by side and wrap */
+    flex-wrap: wrap;
+  }
+  .pillars,
+  .plans {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat:nth-child(3) {
+    border-left: 0;
+  }
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .skill-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .timeline::before {
+    left: 7px;
+  }
+  .job {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-left: 32px;
+  }
+  .job::before {
+    left: 1px;
+  }
+}
+@media (max-width: 520px) {
+  .term-teaser kbd {
+    display: none; /* phones have no ` key */
+  }
+  .ops-stats,
+  .module-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feature-list {
+    grid-template-columns: 1fr;
+  }
+  .section {
+    padding: 72px 0;
+  }
+  .stat strong {
+    font-size: 30px;
+  }
+  .stat strong.stat-text {
+    font-size: 24px;
+  }
+}

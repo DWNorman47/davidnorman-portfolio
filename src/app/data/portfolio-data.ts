@@ -1,13 +1,13 @@
 /* =====================================================================
  * portfolio-data.ts
  * ---------------------------------------------------------------------
- * GIST: Every word, number, and link on the site lives in this ONE file.
- *       All five versions read from here. Change a fact once,
- *       and every version updates.
+ * GIST: Every word, number, link, and screenshot path on the site
+ *       lives in this ONE file. The home page and the bonus terminal
+ *       both read from here. Change a fact once, and both update.
  *
  * ANALOGY: A restaurant's pantry.
- *   - Five chefs (the five versions) cook very different dishes.
- *   - They all take ingredients from the same pantry.
+ *   - Two chefs (the home page and the terminal) cook different dishes.
+ *   - They both take ingredients from the same pantry.
  *   - Restock the pantry once, and every dish gets the new ingredient.
  *
  * TERM: "service"
@@ -27,7 +27,7 @@
  *   (like "which tab is selected"). This content never changes,
  *   like a printed menu, so plain properties are enough.
  *
- * WHO USES THIS: every file in src/app/versions/ and src/app/shared/.
+ * WHO USES THIS: src/app/home/, src/app/terminal/, and src/app/shared/.
  * ===================================================================== */
 import { Service } from '@angular/core';
 import {
@@ -148,8 +148,25 @@ export class PortfolioData {
   ];
 
   // -------------------------------------------------------------------
-  // SKILLS (same groups as the résumé)
+  // SKILLS
+  // coreSkills = the headline skills, shown big on the home page.
+  //   Spell each one EXACTLY as it appears in a group below: the home
+  //   page uses that to leave them out of the smaller lists, so nothing
+  //   shows twice.
+  // skillGroups = everything, in 5 groups (the résumé's 7, merged so
+  //   the page reads faster).
   // -------------------------------------------------------------------
+  readonly coreSkills: readonly string[] = [
+    'C#',
+    'ASP.NET Core',
+    'SQL Server',
+    'TypeScript',
+    'React',
+    'Angular',
+    'Node.js',
+    'Azure',
+  ];
+
   readonly skillGroups: readonly SkillGroup[] = [
     {
       name: 'Languages',
@@ -157,34 +174,50 @@ export class PortfolioData {
       skills: ['C#', 'SQL', 'JavaScript', 'TypeScript', 'HTML/CSS', 'Python', 'VB/VBA', 'Java', 'PHP'],
     },
     {
-      name: 'Back End & Data',
+      name: 'Back end & data',
       icon: '⛁',
-      skills: ['ASP.NET Core', 'ASP.NET MVC', '.NET', 'Node.js', 'Express', 'REST APIs', 'SQL Server', 'PostgreSQL'],
+      skills: [
+        'ASP.NET Core',
+        'ASP.NET MVC',
+        '.NET',
+        'Node.js',
+        'Express',
+        'REST APIs',
+        'SQL Server',
+        'PostgreSQL',
+        'SSRS',
+        'Stripe',
+        'QuickBooks Online',
+        'Microsoft Power Platform',
+      ],
     },
     {
-      name: 'Front End',
+      name: 'Front end',
       icon: '▭',
       skills: ['React', 'Angular', 'Blazor/Razor', 'WinForms', 'Progressive Web Apps (offline-first)'],
     },
     {
-      name: 'Cloud & DevOps',
+      name: 'Cloud, DevOps & practices',
       icon: '☁',
-      skills: ['Azure', 'Azure DevOps', 'IIS', 'GitHub Actions', 'Git', 'TFS', 'Jenkins', 'Sentry'],
-    },
-    {
-      name: 'Integrations',
-      icon: '⇄',
-      skills: ['Stripe', 'QuickBooks Online', 'Microsoft Power Platform', 'SSRS'],
+      skills: [
+        'Azure',
+        'Azure DevOps',
+        'IIS',
+        'GitHub Actions',
+        'Git',
+        'TFS',
+        'Jenkins',
+        'Sentry',
+        'Agile/Scrum',
+        'Unit testing (Jest, Vitest)',
+        'CI',
+        'AI-assisted development (Claude Code, Codex)',
+      ],
     },
     {
       name: 'Games & 3D',
       icon: '◈',
       skills: ['Unity', 'Unreal Engine', 'Blender', 'WebRTC multiplayer'],
-    },
-    {
-      name: 'Practices',
-      icon: '✓',
-      skills: ['Agile/Scrum', 'Unit testing (Jest, Vitest)', 'CI', 'AI-assisted development (Claude Code, Codex)'],
     },
   ];
 
@@ -222,6 +255,71 @@ export class PortfolioData {
       'admins approving hours and running payroll, estimating and bidding, managing projects and ' +
       'subcontractors, taking off quantities from plans, and billing clients. On a phone or a desktop, ' +
       'online or offline. I designed it, built it, and run it as a subscription business.',
+    problem:
+      'Small contractors run their day on paper timesheets, spreadsheets, and a pile of apps that ' +
+      'don’t talk to each other. Hours go missing, payroll eats a day, and the same numbers get typed ' +
+      'into three places.',
+    painPoints: ['Paper timesheets', 'Spreadsheets', 'Disconnected apps', 'Retyped numbers'],
+
+    // Screenshots: real OpsFloa screens running on demo data (no real
+    // customers). The image files live in /public/shots/opsfloa/.
+    heroShot: {
+      id: 'projects',
+      label: 'Projects',
+      src: 'shots/opsfloa/projects.webp',
+      width: 1140,
+      height: 641,
+      alt: 'OpsFloa’s Projects page: a card for each job with its hours, overtime, and budget.',
+      caption: 'Every job’s hours, overtime, and budget at a glance.',
+    },
+    screenshots: [
+      {
+        id: 'clock-in',
+        label: 'Crew clock-in',
+        src: 'shots/opsfloa/clock-in.webp',
+        width: 800,
+        height: 450,
+        alt: 'The crew view: a worker clocked in to a job, with Break and Mileage buttons.',
+        caption: 'The crew’s view: clocked in to a job, with breaks and mileage one tap away.',
+      },
+      {
+        id: 'live-crew',
+        label: 'Live crew',
+        src: 'shots/opsfloa/live-crew.webp',
+        width: 980,
+        height: 551,
+        alt: 'The office view: pending approvals, who is clocked in now, hours this week, and overtime.',
+        caption: 'The office’s view: who is on the clock, what needs approval, and who is in overtime.',
+      },
+      {
+        id: 'payroll',
+        label: 'Payroll',
+        src: 'shots/opsfloa/payroll.webp',
+        width: 932,
+        height: 524,
+        alt: 'The payroll screen: gross pay, deductions, and net pay for each worker in a pay period.',
+        caption: 'Approved hours become paychecks: gross, deductions, and net pay for every worker.',
+      },
+      {
+        id: 'plan-room',
+        label: 'Plan Room',
+        src: 'shots/opsfloa/plan-room.webp',
+        width: 1280,
+        height: 720,
+        alt: 'The Plan Room: a civil site plan open in the browser with markups and measuring tools.',
+        caption: 'Plan sets open in the browser, where teams mark them up, measure, and take off quantities.',
+      },
+      {
+        id: 'reports',
+        label: 'Reports',
+        src: 'shots/opsfloa/reports.webp',
+        width: 1240,
+        height: 698,
+        alt: 'The performance report: hours this week and month, pending approvals, mileage, and a daily hours chart.',
+        caption: 'Reports on hours by day, week, project, and person.',
+      },
+    ],
+
     started: '2026-03',
     statsAsOf: 'November 2026',
     stats: [
@@ -444,6 +542,7 @@ export class PortfolioData {
   // -------------------------------------------------------------------
   // GAME ARCADE
   // Live games first, then works in progress (same as the live site).
+  // Live games have a screenshot ("shot") in /public/shots/games/.
   // -------------------------------------------------------------------
   readonly arcadeUrl = ARCADE_URL;
 
@@ -457,6 +556,7 @@ export class PortfolioData {
       tags: ['Party', 'Cast to TV'],
       url: `${ARCADE_URL}/games/gamenight/index.html`,
       status: 'live',
+      shot: 'shots/games/gamenight.webp',
       accent: '#f472b6',
     },
     {
@@ -468,6 +568,7 @@ export class PortfolioData {
       tags: ['Strategy', 'Hex grid'],
       url: `${ARCADE_URL}/games/settlers/index.html`,
       status: 'live',
+      shot: 'shots/games/settlers.webp',
       accent: '#f59e0b',
     },
     {
@@ -479,6 +580,7 @@ export class PortfolioData {
       tags: ['Party', 'Phones as controllers'],
       url: `${ARCADE_URL}/games/phrasepass/index.html`,
       status: 'live',
+      shot: 'shots/games/phrasepass.webp',
       accent: '#60a5fa',
     },
     {
@@ -490,6 +592,7 @@ export class PortfolioData {
       tags: ['Strategy', 'Phones as controllers'],
       url: `${ARCADE_URL}/games/railroutes/index.html`,
       status: 'live',
+      shot: 'shots/games/railroutes.webp',
       accent: '#34d399',
     },
     {

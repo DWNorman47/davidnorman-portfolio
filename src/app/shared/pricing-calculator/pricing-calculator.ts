@@ -22,7 +22,7 @@
  *   the input shows the value, and changing the input changes the value.
  *   ANALOGY: a walkie-talkie pair. Talk on either end, both hear it.
  *
- * THEMING: each version can recolor this component by setting CSS
+ * THEMING: the page that uses it can recolor it by setting CSS
  * variables like --calc-accent on it (see pricing-calculator.css).
  * ===================================================================== */
 import { CurrencyPipe } from '@angular/common';

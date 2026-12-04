@@ -74,7 +74,7 @@ export class Reveal {
       );
       observer.observe(this.host.nativeElement);
 
-      // If the element is removed (you switch versions), stop the sensor.
+      // If the element is removed from the page, stop the sensor.
       // Forgetting this is a "memory leak": a sensor left running for nothing.
       this.destroyRef.onDestroy(() => observer.disconnect());
     });

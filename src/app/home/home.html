@@ -1,0 +1,461 @@
+<!--
+  =====================================================================
+  home.html — the home page, top to bottom.
+  ---------------------------------------------------------------------
+  QUICK KEY to the Angular syntax you'll see:
+    {{ value }}             show a value as text ("interpolation")
+    [prop]="code"           set a property from code ("property binding")
+    (event)="code"          run code when something happens ("event binding")
+    @if / @for / @switch    show, repeat, or choose blocks of HTML
+    @defer                  load a part of the page later
+    value | pipe            format a value (date, tenure...)
+    appReveal, appCountUp   our own directives (see src/app/shared/)
+
+  TEMPLATE GOTCHA: Angular reads { } and @ as special characters.
+    To show them as plain text, write &#123; &#125; and &#64; instead.
+
+  COLOR RHYTHM: three dark bands (hero, games, contact) with calm light
+    sections between them. See the top of home.css.
+  =====================================================================
+-->
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════════ -->
+<!-- id="top" is where the "DN" logo in the nav jumps to. -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ data.profile.location }} · {{ data.profile.headline }}</p>
+      <h1>{{ data.profile.name }}</h1>
+      <p class="lead">{{ data.yearsExperience }} years building software that runs real operations.</p>
+
+      <!-- The rotating word. ALL the words are on the page, stacked in the
+           same spot. Only the one whose turn it is gets the "is-on" class,
+           and the CSS cross-fades between them.
+           ANALOGY: a flip-sign at a store. Every message is printed on it;
+           the sign just turns to show one at a time.
+           [attr.aria-hidden] hides the other words from screen readers. -->
+      <p class="builds">
+        I build
+        <span class="build-stack">
+          @for (word of builds; track word; let i = $index) {
+            <span class="build-word" [class.is-on]="i === buildIndex()" [attr.aria-hidden]="i !== buildIndex()">{{ word }}</span>
+          }
+        </span>
+      </p>
+
+      <div class="cta-row">
+        <!-- routerLink="/" = this page. fragment="opsfloa" adds #opsfloa,
+             which scrolls to the element with id="opsfloa". -->
+        <a class="btn btn-primary" routerLink="/" fragment="opsfloa">See OpsFloa</a>
+        <a class="btn btn-ghost" routerLink="/" fragment="games">Play my games</a>
+        <a class="btn btn-ghost" routerLink="/" fragment="contact">Get in touch</a>
+      </div>
+
+      <!-- A small invitation to the bonus terminal.
+           (click)="terminal.open()" flips the shared switch, the same one
+           the ❯_ button in the nav uses. -->
+      <button type="button" class="term-teaser" (click)="terminal.open()">
+        <span class="term-prompt" aria-hidden="true">❯_</span>
+        Prefer a keyboard? Open my terminal
+        <kbd aria-hidden="true">`</kbd>
+      </button>
+    </div>
+
+    <!-- A real OpsFloa screen in a browser frame (shared/browser-frame).
+         Everything between the frame's tags is "projected" into it.
+         @let gives the screenshot a short local name. -->
+    @let hero = data.opsfloa.heroShot;
+    <figure class="hero-shot">
+      <app-browser-frame address="opsfloa.com">
+        <!-- fetchpriority="high" = "download this one first": it's the
+             biggest thing on the screen when the page opens. -->
+        <img class="shot-img" [src]="hero.src" [alt]="hero.alt" [width]="hero.width" [height]="hero.height" fetchpriority="high" />
+      </app-browser-frame>
+      <figcaption>OpsFloa, the SaaS I built and run. {{ hero.caption }}</figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ QUICK FACTS ═════════════════════════ -->
+<!-- About my career. OpsFloa's numbers live in the OpsFloa section only. -->
+<section class="stats-strip" aria-label="Quick facts">
+  <div class="wrap stats-grid">
+    <div class="stat" appReveal>
+      <!-- [appCountUp]="..." rolls the number up from 0 when it's seen. -->
+      <strong><span [appCountUp]="data.yearsExperience"></span>+</strong>
+      <span>years building software</span>
+    </div>
+    <div class="stat" appReveal [revealDelay]="80">
+      <strong><span [appCountUp]="data.jobs.length"></span></strong>
+      <span>companies, from law enforcement to food plants</span>
+    </div>
+    <div class="stat" appReveal [revealDelay]="160">
+      <strong><span [appCountUp]="9"></span></strong>
+      <span>production apps run at once (Koch Foods)</span>
+    </div>
+    <div class="stat" appReveal [revealDelay]="240">
+      <!-- The tenure pipe turns the job's two dates into "1 yr 10 mos". -->
+      <strong class="stat-text">{{ soloJob.start | tenure: soloJob.end }}</strong>
+      <span>as a company's only developer ({{ soloJob.company }})</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ABOUT ═══════════════════════════════ -->
+<section class="section about" id="about">
+  <div class="wrap">
+    <p class="kicker">Who I am</p>
+    <h2 appReveal>Software that runs real operations.</h2>
+    <p class="about-text" appReveal>{{ data.profile.summary }}</p>
+
+    <div class="pillars">
+      <article class="pillar" appReveal>
+        <span class="pillar-icon" aria-hidden="true">⛭</span>
+        <h3>Built for the real world</h3>
+        <p>Sheriff's Office applications, food-plant and warehouse systems, school-district tools. Software people depend on every day.</p>
+      </article>
+      <article class="pillar" appReveal [revealDelay]="100">
+        <span class="pillar-icon" aria-hidden="true">⇆</span>
+        <h3>Team player or the whole team</h3>
+        <p>Part of full-stack teams at Koch Foods and the Sheriff's Office. The only developer at Title 2 for nearly two years.</p>
+      </article>
+      <article class="pillar" appReveal [revealDelay]="200">
+        <span class="pillar-icon" aria-hidden="true">✦</span>
+        <h3>AI-accelerated</h3>
+        <p>I direct Claude Code and Codex like a dev team, and review what they write. That's how I built OpsFloa, a full SaaS platform, on my own.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ OPSFLOA ═════════════════════════════ -->
+<!-- Told as a case study in five steps:
+     the problem → what I built → the proof → how it makes money → how AI helped. -->
+<section class="section opsfloa" id="opsfloa">
+  <div class="wrap">
+    <p class="kicker">Featured project · Live SaaS · {{ data.opsfloa.started | date: 'MMM yyyy' }} – today</p>
+    <h2 class="ops-title" appReveal>
+      OpsFloa runs a contractor's whole business,
+      <span class="money">and it earns money doing it.</span>
+    </h2>
+    <p class="ops-pitch" appReveal>{{ data.opsfloa.pitch }}</p>
+
+    <!-- ── 01 The problem ────────────────────────────────────────── -->
+    <div class="step">
+      <p class="step-label"><span class="step-num">01</span> The problem</p>
+      <div class="problem" appReveal>
+        <p class="ops-copy">{{ data.opsfloa.problem }}</p>
+        <div class="swap">
+          <!-- The old way, crossed out (see .pains in home.css)... -->
+          <ul class="pains" aria-label="What OpsFloa replaces">
+            @for (pain of data.opsfloa.painPoints; track pain) {
+              <li>{{ pain }}</li>
+            }
+          </ul>
+          <span class="swap-arrow" aria-hidden="true">→</span>
+          <!-- ...and the new way. -->
+          <p class="one-login">One login</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 02 What I built ───────────────────────────────────────── -->
+    <div class="step">
+      <p class="step-label"><span class="step-num">02</span> What I built</p>
+
+      <!-- The screenshot tour: one big picture, and a row of thumbnails
+           that pick which picture it shows. Same idea as the module tabs
+           below: a signal holds "which one", and computed() looks it up. -->
+      @let shot = selectedShot();
+      <div class="tour" appReveal>
+        <app-browser-frame address="opsfloa.com">
+          <img class="shot-img" [src]="shot.src" [alt]="shot.alt" [width]="shot.width" [height]="shot.height" />
+        </app-browser-frame>
+        <!-- aria-live="polite": screen readers read the new caption when it changes. -->
+        <p class="tour-caption" aria-live="polite">{{ shot.caption }}</p>
+
+        <div class="thumbs" role="group" aria-label="Choose a screenshot">
+          @for (s of data.opsfloa.screenshots; track s.id) {
+            <!-- aria-pressed = "true" on the selected button, like a pushed-in key. -->
+            <button
+              type="button"
+              class="thumb"
+              [class.active]="s.id === selectedShotId()"
+              [attr.aria-pressed]="s.id === selectedShotId()"
+              (click)="selectedShotId.set(s.id)"
+            >
+              <!-- alt="" = decoration only: the label underneath already names it. -->
+              <img [src]="s.src" alt="" [width]="s.width" [height]="s.height" loading="lazy" />
+              <span>{{ s.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Module explorer: click a tab, see that module's features. -->
+      <h3 class="ops-sub" appReveal>Everything it runs</h3>
+      <div class="modules" appReveal>
+        <!-- role="tablist" / "tab" / "tabpanel" tell screen readers this is a set of tabs. -->
+        <div class="module-tabs" role="tablist" aria-label="OpsFloa modules">
+          @for (m of data.opsfloa.modules; track m.id) {
+            <!--
+              (click)="selectedModuleId.set(m.id)"  → clicking stores this module's id.
+              [class.active]="..."                   → highlight the selected tab.
+              [attr.aria-selected]="..."            → tell screen readers which tab is on.
+            -->
+            <button
+              type="button"
+              role="tab"
+              class="module-tab"
+              [class.active]="m.id === selectedModuleId()"
+              [attr.aria-selected]="m.id === selectedModuleId()"
+              (click)="selectedModuleId.set(m.id)"
+            >
+              <span class="module-icon" aria-hidden="true">{{ m.icon }}</span>
+              {{ m.name }}
+            </button>
+          }
+        </div>
+
+        @let mod = selectedModule();
+        <div class="module-panel" role="tabpanel">
+          <h4><span class="module-icon" aria-hidden="true">{{ mod.icon }}</span> {{ mod.name }}</h4>
+          <p class="module-summary">{{ mod.summary }}</p>
+          <ul class="feature-list">
+            @for (f of mod.features; track f) {
+              <li>{{ f }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 03 The proof ──────────────────────────────────────────── -->
+    <div class="step">
+      <p class="step-label"><span class="step-num">03</span> The proof</p>
+      <div class="ops-stats">
+        @for (stat of data.opsfloa.stats; track stat.label; let i = $index) {
+          <div class="ops-stat" appReveal [revealDelay]="i * 70">
+            <strong><span [appCountUp]="stat.value"></span>{{ stat.suffix }}</strong>
+            <span class="ops-stat-label">{{ stat.label }}</span>
+            <span class="ops-stat-detail">{{ stat.detail }}</span>
+          </div>
+        }
+      </div>
+      <p class="footnote">Counted from the OpsFloa code repository, {{ data.opsfloa.statsAsOf }}.</p>
+    </div>
+
+    <!-- ── 04 How it makes money ─────────────────────────────────── -->
+    <div class="step">
+      <p class="step-label"><span class="step-num">04</span> How it makes money</p>
+      <p class="ops-copy" appReveal>
+        A subscription business on Stripe. The free plan brings small crews in, growing crews move up,
+        and add-ons raise what each account is worth.
+      </p>
+
+      <div class="plans">
+        @for (plan of data.plans; track plan.id; let i = $index) {
+          <article class="plan" [class.plan-featured]="plan.id === 'business'" appReveal [revealDelay]="i * 90">
+            <h4>{{ plan.name }}</h4>
+            <p class="plan-price">
+              <!-- A plan priced 0 shows "Free"; otherwise "$20/mo". -->
+              @if (plan.monthly === 0) {
+                Free
+              } @else {
+                ${{ plan.monthly }}<span>/mo</span>
+              }
+            </p>
+            <p class="plan-pitch">{{ plan.pitch }}</p>
+            <ul>
+              @for (h of plan.highlights; track h) {
+                <li>{{ h }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+
+      <div class="addons-row" appReveal>
+        <span class="addons-label">Add-ons</span>
+        @for (a of data.addOns; track a.id) {
+          <span class="addon-chip">{{ a.name }} <strong>+${{ a.monthly }}/mo</strong></span>
+        }
+      </div>
+      <p class="value-line" appReveal>{{ data.opsfloa.valueCompare }}</p>
+
+      <!--
+        The calculator, behind a button.
+        @defer (on interaction) = show the @placeholder (the button) until
+        someone clicks it. The click swaps in the real calculator.
+        prefetch on viewport = start DOWNLOADING the calculator's code as
+        soon as the button scrolls into view, so the click feels instant.
+        ANALOGY: a waiter who brings the dessert menu to the table early,
+        but only brings dessert when you order it.
+      -->
+      @defer (on interaction; prefetch on viewport) {
+        <div class="calc-card">
+          <h4 class="calc-title">Price a crew yourself</h4>
+          <p class="calc-sub">This runs the same pricing rules OpsFloa uses. Drag the slider.</p>
+          <app-pricing-calculator class="calc-theme" />
+        </div>
+      } @placeholder {
+        <button type="button" class="btn btn-outline calc-open">Try the pricing engine <span aria-hidden="true">→</span></button>
+      }
+    </div>
+
+    <!-- ── 05 How AI helped ──────────────────────────────────────── -->
+    <div class="step">
+      <p class="step-label"><span class="step-num">05</span> How AI helped</p>
+      <div class="ai-block">
+        <div appReveal>
+          <p class="ops-copy">{{ data.opsfloa.aiStory }}</p>
+          <ul class="stack-chips" aria-label="Built with">
+            @for (tool of data.opsfloa.stack; track tool) {
+              <li>{{ tool }}</li>
+            }
+          </ul>
+        </div>
+        <ul class="check-list" appReveal [revealDelay]="120" aria-label="Production standards">
+          @for (item of data.opsfloa.engineering; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="ops-cta">
+      <!-- [href] binds the link to the url in the data. -->
+      <a class="btn btn-primary" [href]="data.opsfloa.url" target="_blank" rel="noopener">Visit opsfloa.com ↗</a>
+      <span>14-day free trial · no credit card</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ GAME GALLERY ════════════════════════ -->
+<section class="section games" id="games">
+  <div class="wrap">
+    <p class="kicker">Game Arcade · built with AI</p>
+    <h2 appReveal>Your phone is the controller.</h2>
+    <p class="section-lead" appReveal>
+      Party games that run in a browser. The TV hosts, every phone in the room joins in seconds,
+      and nobody installs a thing. Watch:
+    </p>
+
+    <!--
+      @defer (on viewport) = don't even DOWNLOAD the intro's code until
+      this spot scrolls near the screen. Until then, show @placeholder.
+      ANALOGY: a restaurant that starts cooking dessert only when you
+      finish your main course, so the first plate comes out faster.
+    -->
+    @defer (on viewport) {
+      <app-game-lobby-intro class="lobby-theme" />
+    } @placeholder {
+      <div class="lobby-placeholder">Warming up the arcade…</div>
+    }
+
+    <p class="games-more">
+      All games live at
+      <a [href]="data.arcadeUrl" target="_blank" rel="noopener">dwnorman47.github.io/davria-games</a>
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ EXPERIENCE ══════════════════════════ -->
+<section class="section experience" id="experience">
+  <div class="wrap">
+    <p class="kicker">Experience</p>
+    <h2 appReveal>{{ data.yearsExperience }} years, five teams.</h2>
+
+    <ol class="timeline">
+      @for (job of data.jobs; track job.id) {
+        <li class="job" appReveal>
+          <div class="job-when">
+            <!-- date pipe: '2025-07' → 'Jul 2025'.
+                 job.end ? (...) : 'Present' = if there's an end date, format it;
+                 if end is null (current job), show "Present" instead.
+                 A pipe inside a ternary needs its own ( ) brackets.
+                 The tenure pipe (ours) adds the length: "1 yr 5 mos". -->
+            <span>{{ job.start | date: 'MMM yyyy' }} – {{ job.end ? (job.end | date: 'MMM yyyy') : 'Present' }}</span>
+            <span class="tenure">{{ job.start | tenure: job.end }}</span>
+          </div>
+          <div class="job-body">
+            <h3>{{ job.role }} <span class="at">· {{ job.company }}</span></h3>
+            @if (job.note) {
+              <p class="job-note">{{ job.note }}</p>
+            }
+            <ul class="job-points">
+              @for (point of job.highlights; track point) {
+                <li>{{ point }}</li>
+              }
+            </ul>
+            <ul class="chips">
+              @for (tool of job.stack; track tool) {
+                <li>{{ tool }}</li>
+              }
+            </ul>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SKILLS ══════════════════════════════ -->
+<section class="section skills" id="skills">
+  <div class="wrap">
+    <p class="kicker">Skills</p>
+    <h2 appReveal>The toolbox.</h2>
+
+    <!-- The core skills, big. -->
+    <ul class="core-skills" aria-label="Core skills">
+      @for (skill of data.coreSkills; track skill; let i = $index) {
+        <li appReveal [revealDelay]="(i % 4) * 60">{{ skill }}</li>
+      }
+    </ul>
+
+    <!-- Everything else, small: one line per group.
+         <dl> = a "description list": pairs of a term (dt) and its details (dd). -->
+    <dl class="skill-rows" appReveal>
+      @for (group of otherSkills; track group.name) {
+        <div class="skill-row">
+          <dt>{{ group.name }}</dt>
+          <!-- .join(' · ') glues the list into one line: "SQL · JavaScript · ..." -->
+          <dd>{{ group.skills.join(' · ') }}</dd>
+        </div>
+      }
+    </dl>
+
+    <div class="extras">
+      <article class="extra" appReveal>
+        <h3>Freelance</h3>
+        @for (p of data.sideProjects; track p.name) {
+          <p><strong>{{ p.name }}</strong> ({{ p.place }}, {{ p.year }}). {{ p.summary }}</p>
+        }
+      </article>
+      <article class="extra" appReveal [revealDelay]="100">
+        <h3>Education</h3>
+        <p><strong>{{ data.education.degree }}</strong></p>
+        <p>{{ data.education.school }}, {{ data.education.year }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONTACT ═════════════════════════════ -->
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <h2 appReveal>Let's build something.</h2>
+    <p class="contact-lead" appReveal>Open to full-stack roles in .NET, SQL Server, React, and Angular.</p>
+    <div class="cta-row center">
+      <!-- 'mailto:' + email = a link that opens the visitor's email app. -->
+      <a class="btn btn-primary" [href]="'mailto:' + data.profile.email">{{ data.profile.email }}</a>
+      <a class="btn btn-ghost" [href]="data.profile.linkedin" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-ghost" [href]="data.profile.github" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-ghost" [href]="data.profile.resumeUrl" download>Résumé</a>
+    </div>
+    <p class="fine">
+      © {{ year }} {{ data.profile.name }} · Built with Angular, signals, and a lot of coffee ·
+      <button type="button" class="fine-link" (click)="terminal.open()">open the terminal</button>
+    </p>
+  </div>
+</footer>

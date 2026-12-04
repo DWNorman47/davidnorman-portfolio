@@ -1,35 +1,31 @@
 /* =====================================================================
  * app.routes.ts
  * ---------------------------------------------------------------------
- * GIST: Maps web addresses to versions.
- *       /classic shows the Classic version, /arcade shows the Arcade, ...
+ * GIST: Maps web addresses to pages. This site has ONE page (Home),
+ *       so the list is short: the home address shows Home, and any
+ *       other address gets sent back home.
  *
- * ANALOGY: The directory sign in a mall lobby.
- *   "Food court → Level 2." "Arcade → Level 3."
- *   The router reads the address bar and walks you to the right floor.
+ * ANALOGY: The directory sign in a small shop's lobby.
+ *   There's only one floor, so the sign says "Shop → this way",
+ *   and points lost visitors back to the entrance.
  *
  * TERM: "route" = one rule: "this address shows that component".
+ *
+ * WHY KEEP A ROUTER FOR ONE PAGE?
+ *   1. The nav links jump to sections with #fragments (#opsfloa),
+ *      and the router does that scrolling for us.
+ *   2. Old links from the five-version site (/classic, /arcade, ...)
+ *      still work: the "**" rule sends them home instead of a 404.
  * ===================================================================== */
 import { Routes } from '@angular/router';
-import { VERSIONS } from './data/versions';
+import { Home } from './home/home';
 
 export const routes: Routes = [
-  // The bare address "/" has no version, so send it to /classic.
-  // pathMatch 'full' = only when the WHOLE address is empty,
-  // not every address that merely starts with nothing (which is all of them).
-  { path: '', pathMatch: 'full', redirectTo: 'classic' },
-
-  // One route per version, made from the list in versions.ts.
-  // .map() turns each list entry into a route object.
-  // The "..." (spread) pours those routes into this list.
-  ...VERSIONS.map((v) => ({
-    path: v.path,
-    // "title" sets the text on the browser tab automatically.
-    title: `${v.label} · David Norman`,
-    loadComponent: v.load,
-  })),
+  // The home address ("") shows the Home page.
+  // "title" sets the text on the browser tab.
+  { path: '', component: Home, title: 'David Norman · Full-Stack Developer' },
 
   // "**" matches ANY address nothing else matched (a typo, an old link).
-  // Like a mall guard pointing lost visitors back to the entrance.
-  { path: '**', redirectTo: 'classic' },
+  // Like a shop guard pointing lost visitors back to the entrance.
+  { path: '**', redirectTo: '' },
 ];

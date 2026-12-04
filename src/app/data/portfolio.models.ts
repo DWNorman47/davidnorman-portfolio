@@ -20,7 +20,7 @@
  *   to this file, like a note you never hand to anyone.
  * ===================================================================== */
 
-/** Who I am: the info that shows up in every version's header and footer. */
+/** Who I am: the info in the page's header, footer, and the terminal's whoami. */
 export interface Profile {
   name: string;
   headline: string; // short job title, e.g. "Full-Stack Developer"
@@ -85,6 +85,24 @@ export interface Game {
   url: string; // where "Play" goes
   status: GameStatus; // 'live' = finished, 'wip' = work in progress
   accent: string; // a CSS color for the card's glow
+  shot?: string; // a screenshot in /public/shots/games/. Optional: WIP games show their emoji instead.
+}
+
+/**
+ * One screenshot, with everything the page needs to show it well.
+ * width + height are the image's real size in pixels. The browser uses
+ * them to save the right amount of space BEFORE the image arrives,
+ * so the page doesn't jump when it loads.
+ * ANALOGY: reserving a table for 4 before your friends show up.
+ */
+export interface Screenshot {
+  id: string;
+  label: string; // short name for the thumbnail button, e.g. "Payroll"
+  src: string; // path inside /public, e.g. 'shots/opsfloa/payroll.webp'
+  width: number;
+  height: number;
+  alt: string; // describes the picture for screen readers (and if it fails to load)
+  caption: string; // one line shown under the big picture
 }
 
 /** One big number in the OpsFloa stats, e.g. "3,200+ commits". */
@@ -109,6 +127,10 @@ export interface OpsfloaInfo {
   url: string;
   tagline: string;
   pitch: string;
+  problem: string; // the problem OpsFloa solves, in a sentence or two
+  painPoints: string[]; // what it replaces, as short labels
+  heroShot: Screenshot; // the screenshot at the top of the page
+  screenshots: Screenshot[]; // the tour in "What I built"
   started: string; // 'YYYY-MM'
   statsAsOf: string; // when the stats were counted
   stats: OpsStat[];
